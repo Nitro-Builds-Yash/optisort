@@ -1,4 +1,4 @@
-"""OptiSort Studio — Ultralytics-inspired, bold technical Streamlit frontend."""
+"""OptiSort Studio — Hybrid Professional + Gamified Computer Vision Workspace."""
 
 import io
 import json
@@ -27,6 +27,22 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# --- Session State for Gamified Telemetry ---
+if "total_sorted" not in st.session_state:
+    st.session_state.total_sorted = 0
+if "scans_completed" not in st.session_state:
+    st.session_state.scans_completed = 0
+if "best_latency_ms" not in st.session_state:
+    st.session_state.best_latency_ms = None
+
+
+def get_operator_rank(xp: int) -> Tuple[str, float, int]:
+    if xp < 100:
+        return "🌱 Level 1 · Rookie Sorter", xp / 100.0, 100
+    if xp < 250:
+        return "⚡ Level 2 · Eco Specialist", (xp - 100) / 150.0, 250
+    return "🏆 Level 3 · Vision Master", 1.0, 250
+
 
 def bgr_to_hex(bgr: Tuple[int, int, int]) -> str:
     b, g, r = bgr
@@ -34,120 +50,114 @@ def bgr_to_hex(bgr: Tuple[int, int, int]) -> str:
 
 
 CATEGORY_HEX: Dict[str, str] = {cat: bgr_to_hex(bgr) for cat, bgr in CATEGORY_COLORS_BGR.items()}
+CATEGORY_ICONS: Dict[str, str] = {
+    "Plastic": "🧴",
+    "Glass": "🍾",
+    "Metal": "🥫",
+    "Paper": "📄",
+    "Organic": "🍎",
+    "Other": "📦",
+}
 
 st.markdown(
     """
     <style>
     .stApp {
-        background-color: #0b0f17;
-        color: #e5e7eb;
+        background-color: #0d1117;
+        color: #e6edf3;
     }
     section[data-testid="stSidebar"] {
-        background-color: #111827;
-        border-right: 1px solid #1f2937;
+        background-color: #161b22;
+        border-right: 1px solid #30363d;
     }
     .hero-banner {
         padding: 1.5rem 1.75rem;
-        border-radius: 12px;
-        background: linear-gradient(120deg, #090d16 0%, #111c2d 55%, #0b2d42 100%);
-        border: 1px solid #1e3a5f;
-        border-left: 6px solid #00d4ff;
-        margin-bottom: 1.25rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0f172a 0%, #1a103d 52%, #064e3b 100%);
+        border: 1px solid #30363d;
+        border-left: 6px solid #10b981;
+        margin-bottom: 1.2rem;
     }
     .hero-banner h1 {
         margin: 0;
-        font-size: 2.2rem;
+        font-size: 2.15rem;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: #f8fafc;
     }
     .hero-banner p {
         margin: 0.45rem 0 0 0;
-        color: #94a3b8;
+        color: #cbd5e1;
         font-size: 0.98rem;
     }
     .tech-badge {
         display: inline-block;
-        padding: 0.22rem 0.6rem;
-        border-radius: 4px;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
         text-transform: uppercase;
-        background: #0f172a;
-        border: 1px solid #00d4ff;
-        color: #00d4ff;
+        background: rgba(139, 92, 246, 0.16);
+        border: 1px solid #8b5cf6;
+        color: #ddd6fe;
         margin-right: 0.4rem;
         margin-bottom: 0.55rem;
     }
-    .task-grid {
+    .guide-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 0.85rem;
-        margin: 0.75rem 0 1.25rem 0;
+        gap: 0.9rem;
+        margin: 0.6rem 0 1.25rem 0;
     }
-    .task-card {
-        background: #111827;
-        border: 1px solid #1f2937;
-        border-radius: 10px;
-        padding: 1rem 1.1rem;
+    .guide-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
     }
-    .task-tag {
+    .guide-num {
         display: inline-block;
-        font-size: 0.68rem;
+        font-size: 0.74rem;
         font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        padding: 0.16rem 0.5rem;
-        border-radius: 4px;
+        padding: 0.18rem 0.55rem;
+        border-radius: 6px;
         margin-bottom: 0.45rem;
     }
-    .task-title {
+    .guide-title {
         font-size: 1.05rem;
         font-weight: 700;
         color: #f8fafc;
         margin: 0.15rem 0;
     }
-    .task-desc {
-        font-size: 0.84rem;
-        color: #94a3b8;
+    .guide-desc {
+        font-size: 0.85rem;
+        color: #9ca3af;
         margin: 0;
     }
-    .workflow-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.85rem;
-        margin: 0.75rem 0 1.25rem 0;
+    .xp-box {
+        background: #0d1117;
+        border: 1px solid #30363d;
+        border-radius: 10px;
+        padding: 0.8rem 0.9rem;
+        margin-bottom: 0.75rem;
     }
-    .wf-card {
-        background: #111827;
-        border: 1px solid #1f2937;
-        border-top: 3px solid #00d4ff;
-        border-radius: 8px;
-        padding: 1rem;
-    }
-    .wf-step {
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: #00d4ff;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-    .wf-title {
-        font-size: 1rem;
+    .achieve-pill {
+        display: inline-block;
+        padding: 0.22rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
         font-weight: 700;
-        color: #f8fafc;
-        margin: 0.25rem 0;
-    }
-    .wf-desc {
-        font-size: 0.83rem;
-        color: #94a3b8;
-        margin: 0;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid #10b981;
+        color: #6ee7b7;
+        margin-right: 0.35rem;
+        margin-bottom: 0.35rem;
     }
     .cat-pill {
         display: inline-block;
         padding: 0.24rem 0.65rem;
-        border-radius: 4px;
+        border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 700;
         color: #ffffff;
@@ -155,9 +165,9 @@ st.markdown(
         margin-bottom: 0.35rem;
     }
     div[data-testid="stMetric"] {
-        background: #111827;
-        border: 1px solid #1f2937;
-        border-radius: 8px;
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 10px;
         padding: 0.8rem 1rem;
     }
     </style>
@@ -218,20 +228,20 @@ def pil_to_png_bytes(image: Image.Image) -> bytes:
 
 
 def make_demo_sample_image() -> Image.Image:
-    """Generate a synthetic visual test card for instant preview."""
-    img = Image.new("RGB", (640, 360), color=(15, 23, 42))
+    """Generate a vibrant visual reference card for instant preview."""
+    img = Image.new("RGB", (640, 360), color=(13, 17, 23))
     draw = ImageDraw.Draw(img)
-    draw.rectangle([24, 24, 616, 336], outline=(0, 212, 255), width=2)
-    draw.text((42, 40), "OPTISORT VISUAL ENCODING & COLOR PALETTE", fill=(0, 212, 255))
+    draw.rectangle([20, 20, 620, 340], outline=(16, 185, 129), width=3)
+    draw.text((40, 38), "OPTISORT VISUAL GUIDE - MATERIAL COLOR ZONES", fill=(16, 185, 129))
     blocks = [
-        ("PLASTIC", (235, 140, 40), (48, 86, 168, 276)),
-        ("GLASS", (50, 200, 180), (188, 86, 308, 276)),
-        ("METAL", (160, 160, 160), (328, 86, 448, 276)),
-        ("ORGANIC", (75, 180, 70), (468, 86, 588, 276)),
+        ("PLASTIC", (235, 140, 40), (44, 84, 164, 274)),
+        ("GLASS", (50, 200, 180), (184, 84, 304, 274)),
+        ("METAL", (160, 160, 160), (324, 84, 444, 274)),
+        ("ORGANIC", (75, 180, 70), (464, 84, 584, 274)),
     ]
     for label, color, box in blocks:
         draw.rectangle(box, fill=color, outline=(248, 250, 252), width=2)
-        draw.text((box[0] + 10, box[3] + 12), label, fill=(229, 231, 235))
+        draw.text((box[0] + 10, box[3] + 12), label, fill=(230, 237, 243))
     return img
 
 
@@ -242,9 +252,9 @@ def build_category_chart(df: pd.DataFrame) -> alt.Chart:
 
     bars = (
         alt.Chart(counts)
-        .mark_bar(cornerRadiusEnd=4, height=24)
+        .mark_bar(cornerRadiusEnd=5, height=24)
         .encode(
-            x=alt.X("Count:Q", title="Detected Count", axis=alt.Axis(gridColor="#1f2937", labelColor="#94a3b8", titleColor="#cbd5e1")),
+            x=alt.X("Count:Q", title="Items", axis=alt.Axis(gridColor="#30363d", labelColor="#9ca3af", titleColor="#cbd5e1")),
             y=alt.Y("Category:N", sort="-x", title=None, axis=alt.Axis(labelColor="#f8fafc", labelFontWeight="bold")),
             color=alt.Color("Category:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
             tooltip=["Category", "Count"],
@@ -253,7 +263,7 @@ def build_category_chart(df: pd.DataFrame) -> alt.Chart:
     labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#f8fafc", fontWeight="bold").encode(
         text="Count:Q"
     )
-    return (bars + labels).properties(height=210, background="#111827").configure_view(strokeWidth=0)
+    return (bars + labels).properties(height=210, background="#161b22").configure_view(strokeWidth=0)
 
 
 def build_confidence_chart(df: pd.DataFrame, threshold_pct: float) -> alt.Chart:
@@ -264,36 +274,36 @@ def build_confidence_chart(df: pd.DataFrame, threshold_pct: float) -> alt.Chart:
 
     bars = (
         alt.Chart(df_plot)
-        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
             x=alt.X("ItemLabel:N", sort=None, title="Detected Object", axis=alt.Axis(labelColor="#cbd5e1", labelAngle=-25)),
-            y=alt.Y("Confidence:Q", scale=alt.Scale(domain=[0, 100]), title="Confidence (%)", axis=alt.Axis(gridColor="#1f2937", labelColor="#94a3b8")),
+            y=alt.Y("Confidence:Q", scale=alt.Scale(domain=[0, 100]), title="Confidence (%)", axis=alt.Axis(gridColor="#30363d", labelColor="#9ca3af")),
             color=alt.Color("Category:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
             tooltip=["ItemLabel", "Category", "Confidence"],
         )
     )
     rule = alt.Chart(pd.DataFrame({"y": [threshold_pct]})).mark_rule(
-        color="#00d4ff", strokeDash=[5, 4], strokeWidth=2
+        color="#10b981", strokeDash=[5, 4], strokeWidth=2
     ).encode(y="y:Q")
 
-    return (bars + rule).properties(height=210, background="#111827").configure_view(strokeWidth=0)
+    return (bars + rule).properties(height=210, background="#161b22").configure_view(strokeWidth=0)
 
 
 def build_model_zoo_chart() -> alt.Chart:
     zoo = pd.DataFrame(
         [
-            {"Model": "YOLOv8n", "Params (M)": 3.2, "Task": "Detection & Tracking", "Color": "#00d4ff"},
-            {"Model": "YOLOv8n-cls", "Params (M)": 2.7, "Task": "YOLO Classification", "Color": "#6366f1"},
-            {"Model": "MobileNetV3", "Params (M)": 2.5, "Task": "Edge Crop Classifier", "Color": "#10b981"},
+            {"Model": "YOLOv8n", "Params (M)": 3.2, "Task": "Detection & Tracking", "Color": "#10b981"},
+            {"Model": "YOLOv8n-cls", "Params (M)": 2.7, "Task": "YOLO Classification", "Color": "#8b5cf6"},
+            {"Model": "MobileNetV3", "Params (M)": 2.5, "Task": "Edge Crop Classifier", "Color": "#06b6d4"},
             {"Model": "EfficientNetB0", "Params (M)": 5.3, "Task": "Balanced Classifier", "Color": "#f59e0b"},
-            {"Model": "ResNet34", "Params (M)": 21.8, "Task": "High-Capacity Classifier", "Color": "#ef4444"},
+            {"Model": "ResNet34", "Params (M)": 21.8, "Task": "High-Capacity Classifier", "Color": "#ec4899"},
         ]
     )
     bars = (
         alt.Chart(zoo)
-        .mark_bar(cornerRadiusEnd=4, height=22)
+        .mark_bar(cornerRadiusEnd=5, height=22)
         .encode(
-            x=alt.X("Params (M):Q", axis=alt.Axis(gridColor="#1f2937", labelColor="#94a3b8", titleColor="#cbd5e1")),
+            x=alt.X("Params (M):Q", axis=alt.Axis(gridColor="#30363d", labelColor="#9ca3af", titleColor="#cbd5e1")),
             y=alt.Y("Model:N", sort="x", title=None, axis=alt.Axis(labelColor="#f8fafc", labelFontWeight="bold")),
             color=alt.Color("Model:N", scale=alt.Scale(domain=zoo["Model"].tolist(), range=zoo["Color"].tolist()), legend=None),
             tooltip=["Model", "Params (M)", "Task"],
@@ -302,7 +312,7 @@ def build_model_zoo_chart() -> alt.Chart:
     labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#f8fafc", fontWeight="bold").encode(
         text="Params (M):Q"
     )
-    return (bars + labels).properties(height=220, background="#111827").configure_view(strokeWidth=0)
+    return (bars + labels).properties(height=220, background="#161b22").configure_view(strokeWidth=0)
 
 
 def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[Tuple[str, float, Image.Image]]:
@@ -319,10 +329,18 @@ def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[T
 
 def render_category_legend() -> None:
     pills = [
-        f'<span class="cat-pill" style="background:{hex_c};">{cat}</span>'
+        f'<span class="cat-pill" style="background:{hex_c};">{CATEGORY_ICONS.get(cat, "")} {cat}</span>'
         for cat, hex_c in CATEGORY_HEX.items()
     ]
     st.markdown("".join(pills), unsafe_allow_html=True)
+
+
+def record_scan(item_count: int, latency_ms: float) -> None:
+    st.session_state.scans_completed += 1
+    st.session_state.total_sorted += item_count
+    if latency_ms > 0:
+        if st.session_state.best_latency_ms is None or latency_ms < st.session_state.best_latency_ms:
+            st.session_state.best_latency_ms = latency_ms
 
 
 # --- Header ---
@@ -333,18 +351,35 @@ st.markdown(
             <span class="tech-badge">YOLOv8</span>
             <span class="tech-badge">ByteTrack</span>
             <span class="tech-badge">PyTorch</span>
-            <span class="tech-badge">ONNX / TorchScript</span>
-            <span class="tech-badge">Docker</span>
+            <span class="tech-badge">ONNX Export</span>
+            <span class="tech-badge">Live Telemetry</span>
         </div>
         <h1>♻️ OptiSort Studio</h1>
-        <p>Ultralytics-inspired computer vision workspace for real-time object detection, ByteTrack tracking, two-stage material classification, and batch analytics.</p>
+        <p>Hybrid computer vision workspace — easy 3-step material sorting, real-time object detection, and interactive analytics.</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# --- Sidebar ---
+# --- Sidebar (Gamified Operator HUD + Settings) ---
 with st.sidebar:
+    xp = st.session_state.total_sorted * 10 + st.session_state.scans_completed * 5
+    rank_label, rank_prog, next_xp = get_operator_rank(xp)
+
+    st.markdown('<div class="xp-box">', unsafe_allow_html=True)
+    st.markdown(f"**{rank_label}**")
+    st.progress(min(rank_prog, 1.0), text=f"{xp} / {next_xp} XP · {st.session_state.total_sorted} items sorted")
+    badges = []
+    if st.session_state.scans_completed >= 1:
+        badges.append("🎯 First Scan")
+    if st.session_state.total_sorted >= 5:
+        badges.append("♻️ Eco Sorter")
+    if st.session_state.best_latency_ms is not None and st.session_state.best_latency_ms < 500:
+        badges.append("⚡ Fast Inference")
+    if badges:
+        st.markdown("".join(f'<span class="achieve-pill">{b}</span>' for b in badges), unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
     st.header("⚙️ Engine Configuration")
     mode = st.radio(
         "Active Pipeline",
@@ -375,67 +410,44 @@ with st.sidebar:
         weights_path = st.text_input("Trained Weights (.pth, optional)", value="")
 
     st.divider()
-    st.caption("Material Color Palette")
+    st.caption("Material Color Key")
     render_category_legend()
 
 # --- Tabs ---
 tab_index, tab_single, tab_batch = st.tabs(
-    ["🏠 Overview & Model Zoo", "🎯 Live Detection & Crops", "📦 Batch Analytics"]
+    ["🏠 How It Works & Model Zoo", "🎯 Live Detection & Crops", "📦 Batch Analytics"]
 )
 
 with tab_index:
-    st.subheader("Supported Vision Tasks")
+    st.subheader("Easy 3-Step Sorting Workflow")
     st.markdown(
         """
-        <div class="task-grid">
-            <div class="task-card" style="border-top: 3px solid #00d4ff;">
-                <span class="task-tag" style="background:#0c4a6e; color:#38bdf8;">Detect</span>
-                <div class="task-title">YOLOv8n Object Detection</div>
-                <p class="task-desc">Localizes recyclable items with bounding boxes, confidence scores, and material color coding.</p>
+        <div class="guide-grid">
+            <div class="guide-card" style="border-top: 4px solid #10b981;">
+                <span class="guide-num" style="background:#064e3b; color:#6ee7b7;">STEP 1 · INPUT</span>
+                <div class="guide-title">Drop Photo or Snapshot</div>
+                <p class="guide-desc">Open <b>Live Detection</b>, upload any image or use your webcam—no setup required.</p>
             </div>
-            <div class="task-card" style="border-top: 3px solid #10b981;">
-                <span class="task-tag" style="background:#064e3b; color:#34d399;">Track</span>
-                <div class="task-title">ByteTrack Multi-Object ID</div>
-                <p class="task-desc">Maintains persistent #ID tags across webcam/video frames for accurate unique-item counting.</p>
+            <div class="guide-card" style="border-top: 4px solid #8b5cf6;">
+                <span class="guide-num" style="background:#2e1065; color:#ddd6fe;">STEP 2 · DETECT & SORT</span>
+                <div class="guide-title">AI Boxes &amp; Material Tags</div>
+                <p class="guide-desc">YOLOv8 locates each item and classifies it into Plastic, Glass, Metal, Paper, or Organic.</p>
             </div>
-            <div class="task-card" style="border-top: 3px solid #f59e0b;">
-                <span class="task-tag" style="background:#451a03; color:#fbbf24;">Classify</span>
-                <div class="task-title">YOLOv8-cls &amp; PyTorch</div>
-                <p class="task-desc">Supports native YOLOv8-cls plus ResNet34, MobileNetV3, and EfficientNetB0 transfer learning.</p>
+            <div class="guide-card" style="border-top: 4px solid #f59e0b;">
+                <span class="guide-num" style="background:#451a03; color:#fde68a;">STEP 3 · SCORE & EXPORT</span>
+                <div class="guide-title">Earn XP &amp; Download</div>
+                <p class="guide-desc">Inspect cropped objects, view confidence charts, earn Sorting XP, and export PNG/JSON/CSV.</p>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.subheader("4-Stage Processing Pipeline")
-    st.markdown(
-        """
-        <div class="workflow-grid">
-            <div class="wf-card">
-                <div class="wf-step">01 / Ingest</div>
-                <div class="wf-title">Image / Stream</div>
-                <p class="wf-desc">Uploaded images, camera snapshots, batch folders, or live webcam.</p>
-            </div>
-            <div class="wf-card">
-                <div class="wf-step">02 / Localize</div>
-                <div class="wf-title">YOLOv8 + ByteTrack</div>
-                <p class="wf-desc">Detects bounding boxes and assigns persistent tracking IDs.</p>
-            </div>
-            <div class="wf-card">
-                <div class="wf-step">03 / Classify</div>
-                <div class="wf-title">Two-Stage Crop AI</div>
-                <p class="wf-desc">Maps COCO labels or runs PyTorch crop classification.</p>
-            </div>
-            <div class="wf-card">
-                <div class="wf-step">04 / Export</div>
-                <div class="wf-title">Telemetry &amp; ONNX</div>
-                <p class="wf-desc">Altair charts, PNG/JSON/CSV reports, and ONNX export.</p>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Detection Engine", "YOLOv8n", "Real-Time")
+    m2.metric("Tracker", "ByteTrack", "Multi-Object #ID")
+    m3.metric("PyTorch Backbones", "3", "ResNet · MobileNet · EfficientNet")
+    m4.metric("Session XP", f"{xp} XP", f"{st.session_state.scans_completed} scans")
 
     col_zoo, col_preview = st.columns([1.15, 1])
     with col_zoo:
@@ -457,8 +469,8 @@ with tab_index:
             )
 
     with col_preview:
-        st.subheader("Visual Encoding & Quickstart")
-        st.image(make_demo_sample_image(), caption="Material Category Color Encoding", use_container_width=True)
+        st.subheader("Color Zones & Quickstart")
+        st.image(make_demo_sample_image(), caption="Color-Coded Material Zones", use_container_width=True)
         q_cli, q_py, q_doc = st.tabs(["CLI", "Python SDK", "Docker"])
         with q_cli:
             st.code(
@@ -483,6 +495,7 @@ with tab_index:
             )
 
 with tab_single:
+    st.markdown("**Step 1:** Choose an image or toggle the built-in test card.")
     c_src, c_sample = st.columns([2, 1])
     with c_src:
         input_mode = st.radio("Input Source", ["Upload Image", "Camera Snapshot"], horizontal=True)
@@ -501,7 +514,7 @@ with tab_single:
 
     if pil_image is not None:
         if mode == "Object Detection (YOLOv8)":
-            with st.status("Running YOLOv8 inference...", expanded=False) as status:
+            with st.status("Step 2: Running YOLOv8 detection & sorting...", expanded=False) as status:
                 image_bgr = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
                 detector = load_detector(
                     model_path,
@@ -512,7 +525,11 @@ with tab_single:
                     crop_indices,
                 )
                 result = detector.predict(image_bgr)
-                status.update(label=f"Completed in {result.inference_ms:.1f} ms", state="complete")
+                record_scan(len(result.detections), result.inference_ms)
+                status.update(
+                    label=f"Done in {result.inference_ms:.1f} ms · +{len(result.detections) * 10 + 5} XP earned!",
+                    state="complete",
+                )
 
             annotated_pil = Image.fromarray(cv2.cvtColor(result.annotated_bgr, cv2.COLOR_BGR2RGB))
             available_cats = sorted({d.category for d in result.detections})
@@ -563,7 +580,7 @@ with tab_single:
 
             with col_charts:
                 if not filtered_dets:
-                    st.info("No detections above the current threshold. Upload a real photo with bottles, cups, fruit, or books.")
+                    st.info("No detections above the current threshold. Upload a photo with bottles, cups, fruit, or books.")
                 else:
                     df_dets = pd.DataFrame(
                         [
@@ -587,13 +604,14 @@ with tab_single:
                 for idx, (cat, conf, crop_img) in enumerate(crops):
                     crop_cols[idx % len(crop_cols)].image(
                         crop_img,
-                        caption=f"{cat} ({conf:.0%})",
+                        caption=f"{CATEGORY_ICONS.get(cat, '')} {cat} ({conf:.0%})",
                         use_container_width=True,
                     )
 
         elif mode == "Image Classification (YOLOv8-cls)":
             yolo_cls = load_yolo_classifier(cls_model_path)
             pred = yolo_cls.predict(pil_image, top_k=5)
+            record_scan(1, pred.inference_ms)
 
             col1, col2 = st.columns([1.3, 1])
             with col1:
@@ -607,13 +625,13 @@ with tab_single:
                 )
                 chart = (
                     alt.Chart(df_cls)
-                    .mark_bar(cornerRadiusEnd=4, color="#00d4ff")
+                    .mark_bar(cornerRadiusEnd=4, color="#8b5cf6")
                     .encode(
                         x=alt.X("Probability (%):Q", scale=alt.Scale(domain=[0, 100])),
                         y=alt.Y("Label:N", sort="-x", title=None),
                         tooltip=["Label", "Probability (%)"],
                     )
-                    .properties(height=220, background="#111827")
+                    .properties(height=220, background="#161b22")
                     .configure_view(strokeWidth=0)
                 )
                 st.altair_chart(chart, use_container_width=True)
@@ -622,6 +640,7 @@ with tab_single:
             class_indices = load_class_indices(indices_path)
             model, device = load_pytorch_classifier(backbone, len(class_indices), weights_path)
             ranked = predict_pil_image(model, pil_image, class_indices, device)
+            record_scan(1, 0.0)
 
             col1, col2 = st.columns([1.3, 1])
             with col1:
@@ -663,6 +682,7 @@ with tab_batch:
                 pil_img = Image.open(file).convert("RGB")
                 bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
                 res = detector.predict(bgr)
+                record_scan(len(res.detections), res.inference_ms)
                 ann_pil = Image.fromarray(cv2.cvtColor(res.annotated_bgr, cv2.COLOR_BGR2RGB))
                 gallery.append((file.name, ann_pil))
 
