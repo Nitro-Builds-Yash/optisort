@@ -1,17 +1,17 @@
 <div align="center">
   <h1>♻️ OPTISORT STUDIO</h1>
   <p>
-    <strong>Real-Time Recyclable Material Detection, ByteTrack Multi-Object Tracking &amp; Two-Stage Classification</strong>
+    <strong>Hybrid Computer Vision Workspace — Real-Time Material Detection, ByteTrack Tracking &amp; Two-Stage Classification</strong>
   </p>
 
   <p>
-    <a href="https://github.com/Nitro-Builds-Yash/optisort/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/RELEASE-v0.3.0-00d4ff?style=for-the-badge&labelColor=0b0f17" alt="Release v0.3.0"></a>
-    <a href="https://github.com/Nitro-Builds-Yash/optisort/actions"><img src="https://img.shields.io/badge/CI-PASSING-22c55e?style=for-the-badge&labelColor=0b0f17" alt="CI"></a>
-    <img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776ab?style=for-the-badge&labelColor=0b0f17&logo=python&logoColor=white" alt="Python">
-    <img src="https://img.shields.io/badge/YOLOv8-ULTRALYTICS-6366f1?style=for-the-badge&labelColor=0b0f17" alt="YOLOv8">
-    <img src="https://img.shields.io/badge/PYTORCH-2.x-ee4c2c?style=for-the-badge&labelColor=0b0f17&logo=pytorch&logoColor=white" alt="PyTorch">
-    <img src="https://img.shields.io/badge/ONNX-EXPORT-005ced?style=for-the-badge&labelColor=0b0f17&logo=onnx&logoColor=white" alt="ONNX">
-    <img src="https://img.shields.io/badge/DOCKER-READY-2496ed?style=for-the-badge&labelColor=0b0f17&logo=docker&logoColor=white" alt="Docker">
+    <a href="https://github.com/Nitro-Builds-Yash/optisort/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/RELEASE-v0.3.0-10b981?style=for-the-badge&labelColor=0d1117" alt="Release v0.3.0"></a>
+    <a href="https://github.com/Nitro-Builds-Yash/optisort/actions"><img src="https://img.shields.io/badge/CI-PASSING-22c55e?style=for-the-badge&labelColor=0d1117" alt="CI"></a>
+    <img src="https://img.shields.io/badge/PYTHON-3.10%2B-8b5cf6?style=for-the-badge&labelColor=0d1117&logo=python&logoColor=white" alt="Python">
+    <img src="https://img.shields.io/badge/YOLOv8-ULTRALYTICS-06b6d4?style=for-the-badge&labelColor=0d1117" alt="YOLOv8">
+    <img src="https://img.shields.io/badge/PYTORCH-2.x-f59e0b?style=for-the-badge&labelColor=0d1117&logo=pytorch&logoColor=white" alt="PyTorch">
+    <img src="https://img.shields.io/badge/ONNX-EXPORT-ec4899?style=for-the-badge&labelColor=0d1117&logo=onnx&logoColor=white" alt="ONNX">
+    <img src="https://img.shields.io/badge/DOCKER-READY-10b981?style=for-the-badge&labelColor=0d1117&logo=docker&logoColor=white" alt="Docker">
   </p>
 
   <p>
@@ -28,14 +28,14 @@
 ## 📸 OptiSort Studio Preview
 
 <div align="center">
-  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Studio Overview & Workflow" width="100%" />
-  <p><em>OptiSort Studio — Dark-technical workspace with task cards, 4-stage pipeline, Altair Model Zoo chart, and material color legend.</em></p>
+  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Studio — Hybrid Emerald-Violet UI & Gamified XP HUD" width="100%" />
+  <p><em>OptiSort Studio — Hybrid Emerald + Electric Violet workspace with an easy 3-step sorting workflow, gamified Operator XP &amp; Rank HUD, Model Zoo chart, and material color legend.</em></p>
 </div>
 
 | Tab | Purpose | Interactive Elements |
 | :--- | :--- | :--- |
-| **🏠 Overview & Model Zoo** | System index & benchmarks | **Detect / Track / Classify** task cards, 4-stage pipeline, **Altair Model Zoo parameter chart**, expandable export matrix, `CLI` / `Python SDK` / `Docker` quickstart tabs |
-| **🎯 Live Detection & Crops** | Single image & camera inference | **Built-in Test Card** toggle, `st.status` inference indicator, side-by-side comparison, Altair category & confidence-threshold charts, **detected object crop thumbnails**, PNG & JSON export |
+| **🏠 How It Works & Model Zoo** | Guided onboarding & benchmarks | **3-Step Sorting Workflow** (`Input` → `Detect & Sort` → `Score & Export`), **Operator XP/Rank HUD** (`Rookie Sorter` → `Eco Specialist` → `Vision Master`), **Altair Model Zoo chart**, `CLI` / `Python SDK` / `Docker` tabs |
+| **🎯 Live Detection & Crops** | Single image & camera inference | **Built-in Test Card** toggle, `st.status` XP telemetry, side-by-side comparison, Altair category & confidence-threshold charts, **detected object crop thumbnails**, PNG & JSON export |
 | **📦 Batch Analytics** | Multi-image sorting telemetry | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
 
 ---
