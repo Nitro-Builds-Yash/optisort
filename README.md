@@ -8,18 +8,28 @@
     <a href="https://github.com/Nitro-Builds-Yash/optisort/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/RELEASE-v0.3.0-00d4ff?style=for-the-badge&labelColor=0b0f17" alt="Release v0.3.0"></a>
     <a href="https://github.com/Nitro-Builds-Yash/optisort/actions"><img src="https://img.shields.io/badge/CI-PASSING-22c55e?style=for-the-badge&labelColor=0b0f17" alt="CI"></a>
     <img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776ab?style=for-the-badge&labelColor=0b0f17&logo=python&logoColor=white" alt="Python">
-    <img src="https://img.shields.io/badge/YOLO-v8-0052cc?style=for-the-badge&labelColor=0b0f17" alt="YOLOv8">
+    <img src="https://img.shields.io/badge/YOLOv8-ULTRALYTICS-6366f1?style=for-the-badge&labelColor=0b0f17" alt="YOLOv8">
     <img src="https://img.shields.io/badge/PYTORCH-2.x-ee4c2c?style=for-the-badge&labelColor=0b0f17&logo=pytorch&logoColor=white" alt="PyTorch">
+    <img src="https://img.shields.io/badge/ONNX-EXPORT-005ced?style=for-the-badge&labelColor=0b0f17&logo=onnx&logoColor=white" alt="ONNX">
     <img src="https://img.shields.io/badge/DOCKER-READY-2496ed?style=for-the-badge&labelColor=0b0f17&logo=docker&logoColor=white" alt="Docker">
   </p>
 
   <p>
+    <a href="#-optisort-studio-preview">Screenshots</a> •
     <a href="#-system-workflow">Workflow</a> •
-    <a href="#-optisort-studio-ui">Studio UI</a> •
+    <a href="#-material-color-palette">Categories</a> •
     <a href="#-pipeline-capabilities">Capabilities</a> •
-    <a href="#-quickstart">Quickstart</a> •
-    <a href="#-cli--python-sdk">CLI &amp; SDK</a>
+    <a href="#-quickstart">Quickstart</a>
   </p>
+</div>
+
+---
+
+## 📸 OptiSort Studio Preview
+
+<div align="center">
+  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Studio Overview & Workflow" width="100%" />
+  <p><em>OptiSort Studio — Dark-technical workspace with 4-stage pipeline cards, material color legend, live metrics, and Altair telemetry.</em></p>
 </div>
 
 ---
@@ -28,27 +38,37 @@
 
 ```mermaid
 flowchart LR
-    A["📷 Input Stream<br/>Image / Batch / Webcam"] --> B["🎯 YOLOv8n Detector<br/>Bounding Boxes + Latency"]
+    A["📷 Input Stream<br/>Image · Batch · Webcam"] --> B["🎯 YOLOv8n Detector<br/>Boxes + Latency"]
     B --> C{"🔍 Mode?"}
     C -- "Live Video" --> D["🛰️ ByteTrack<br/>Persistent #IDs"]
     C -- "Single / Batch" --> E["✂️ Crop Extractor<br/>ROI Thumbnails"]
-    D --> F["♻️ Material Mapper<br/>Plastic · Glass · Metal · Paper · Organic"]
-    E --> G["🧠 Two-Stage PyTorch<br/>ResNet34 / MobileNetV3 / EfficientNetB0"]
-    F --> H["📊 OptiSort Studio &amp; Export<br/>Altair Charts · JSON/CSV · ONNX"]
+    D --> F["♻️ Material Mapper<br/>6 Color Categories"]
+    E --> G["🧠 Two-Stage PyTorch<br/>ResNet34 · MobileNetV3 · EfficientNet"]
+    F --> H["📊 OptiSort Studio & Export<br/>Altair Charts · JSON/CSV · ONNX"]
     G --> H
+
+    style A fill:#0f172a,stroke:#00d4ff,stroke-width:2px,color:#f8fafc
+    style B fill:#1e1b4b,stroke:#6366f1,stroke-width:2px,color:#f8fafc
+    style C fill:#111827,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
+    style D fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5
+    style E fill:#3b0764,stroke:#c084fc,stroke-width:2px,color:#faf5ff
+    style F fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff
+    style G fill:#450a0a,stroke:#f87171,stroke-width:2px,color:#fef2f2
+    style H fill:#052e16,stroke:#22c55e,stroke-width:2px,color:#f0fdf4
 ```
 
 ---
 
-## 🖥️ OptiSort Studio UI
+## 🎨 Material Color Palette
 
-Launch the dark-technical Streamlit workspace (`streamlit run app.py`):
-
-| Tab | Purpose | Key Features |
-| :--- | :--- | :--- |
-| **🏠 Overview & Workflow** | System index & architecture | 4-stage pipeline cards, engine KPIs, color-encoding test card, CLI quickstart |
-| **🎯 Live Detection & Crops** | Single image & camera inference | Side-by-side comparison, Altair category & confidence-threshold charts, **detected object crop thumbnails**, PNG & JSON export |
-| **📦 Batch Analytics** | Multi-image sorting telemetry | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
+<div align="center">
+  <img src="https://img.shields.io/badge/PLASTIC-00a5ff?style=for-the-badge" alt="Plastic" />
+  <img src="https://img.shields.io/badge/GLASS-32c8b4?style=for-the-badge" alt="Glass" />
+  <img src="https://img.shields.io/badge/METAL-b4b4b4?style=for-the-badge" alt="Metal" />
+  <img src="https://img.shields.io/badge/PAPER-f5be3c?style=for-the-badge" alt="Paper" />
+  <img src="https://img.shields.io/badge/ORGANIC-4bb446?style=for-the-badge" alt="Organic" />
+  <img src="https://img.shields.io/badge/OTHER-dc6478?style=for-the-badge" alt="Other" />
+</div>
 
 ---
 
@@ -125,6 +145,7 @@ print(result.category_counts, f"{result.inference_ms:.1f} ms")
 ```text
 optisort/
 ├── .github/workflows/ci.yml      # GitHub Actions CI (compile, unittest, build)
+├── assets/screenshots/           # OptiSort Studio UI screenshots
 ├── optisort/
 │   ├── cfg/default.yaml          # Ultralytics-style default task/mode config
 │   ├── cli.py                    # Unified `optisort` CLI
