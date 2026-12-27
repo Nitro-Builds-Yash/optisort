@@ -1,4 +1,4 @@
-"""OptiSort Studio — Bold, technical, image-oriented Streamlit UI."""
+"""OptiSort Studio — Ultralytics-inspired, bold technical Streamlit frontend."""
 
 import io
 import json
@@ -48,27 +48,27 @@ st.markdown(
     }
     .hero-banner {
         padding: 1.5rem 1.75rem;
-        border-radius: 10px;
-        background: linear-gradient(120deg, #090d16 0%, #111c2d 55%, #0f293a 100%);
+        border-radius: 12px;
+        background: linear-gradient(120deg, #090d16 0%, #111c2d 55%, #0b2d42 100%);
         border: 1px solid #1e3a5f;
-        border-left: 5px solid #00d4ff;
+        border-left: 6px solid #00d4ff;
         margin-bottom: 1.25rem;
     }
     .hero-banner h1 {
         margin: 0;
-        font-size: 2.1rem;
+        font-size: 2.2rem;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: #f8fafc;
     }
     .hero-banner p {
-        margin: 0.4rem 0 0 0;
+        margin: 0.45rem 0 0 0;
         color: #94a3b8;
-        font-size: 0.96rem;
+        font-size: 0.98rem;
     }
     .tech-badge {
         display: inline-block;
-        padding: 0.2rem 0.55rem;
+        padding: 0.22rem 0.6rem;
         border-radius: 4px;
         font-size: 0.72rem;
         font-weight: 700;
@@ -78,13 +78,46 @@ st.markdown(
         border: 1px solid #00d4ff;
         color: #00d4ff;
         margin-right: 0.4rem;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.55rem;
+    }
+    .task-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.85rem;
+        margin: 0.75rem 0 1.25rem 0;
+    }
+    .task-card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+    }
+    .task-tag {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 0.16rem 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 0.45rem;
+    }
+    .task-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #f8fafc;
+        margin: 0.15rem 0;
+    }
+    .task-desc {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
     }
     .workflow-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 0.85rem;
-        margin: 1rem 0 1.5rem 0;
+        margin: 0.75rem 0 1.25rem 0;
     }
     .wf-card {
         background: #111827;
@@ -101,19 +134,19 @@ st.markdown(
         text-transform: uppercase;
     }
     .wf-title {
-        font-size: 1.02rem;
+        font-size: 1rem;
         font-weight: 700;
         color: #f8fafc;
         margin: 0.25rem 0;
     }
     .wf-desc {
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         color: #94a3b8;
         margin: 0;
     }
     .cat-pill {
         display: inline-block;
-        padding: 0.22rem 0.6rem;
+        padding: 0.24rem 0.65rem;
         border-radius: 4px;
         font-size: 0.78rem;
         font-weight: 700;
@@ -185,20 +218,20 @@ def pil_to_png_bytes(image: Image.Image) -> bytes:
 
 
 def make_demo_sample_image() -> Image.Image:
-    """Generate a clean synthetic multi-item test card for instant UI preview."""
-    img = Image.new("RGB", (640, 380), color=(18, 24, 38))
+    """Generate a synthetic visual test card for instant preview."""
+    img = Image.new("RGB", (640, 360), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
-    draw.rectangle([30, 30, 610, 350], outline=(0, 212, 255), width=2)
-    draw.text((50, 48), "OPTISORT TEST CARD - UPLOAD REAL PHOTO FOR LIVE DETECTIONS", fill=(0, 212, 255))
+    draw.rectangle([24, 24, 616, 336], outline=(0, 212, 255), width=2)
+    draw.text((42, 40), "OPTISORT VISUAL ENCODING & COLOR PALETTE", fill=(0, 212, 255))
     blocks = [
-        ("PLASTIC", (235, 140, 40), (60, 100, 180, 290)),
-        ("GLASS", (50, 200, 180), (200, 100, 320, 290)),
-        ("METAL", (160, 160, 160), (340, 100, 460, 290)),
-        ("ORGANIC", (75, 180, 70), (480, 100, 585, 290)),
+        ("PLASTIC", (235, 140, 40), (48, 86, 168, 276)),
+        ("GLASS", (50, 200, 180), (188, 86, 308, 276)),
+        ("METAL", (160, 160, 160), (328, 86, 448, 276)),
+        ("ORGANIC", (75, 180, 70), (468, 86, 588, 276)),
     ]
     for label, color, box in blocks:
-        draw.rectangle(box, fill=color, outline=(255, 255, 255), width=2)
-        draw.text((box[0] + 12, box[3] + 12), label, fill=(229, 231, 235))
+        draw.rectangle(box, fill=color, outline=(248, 250, 252), width=2)
+        draw.text((box[0] + 10, box[3] + 12), label, fill=(229, 231, 235))
     return img
 
 
@@ -220,7 +253,7 @@ def build_category_chart(df: pd.DataFrame) -> alt.Chart:
     labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#f8fafc", fontWeight="bold").encode(
         text="Count:Q"
     )
-    return (bars + labels).properties(height=220, background="#111827").configure_view(strokeWidth=0)
+    return (bars + labels).properties(height=210, background="#111827").configure_view(strokeWidth=0)
 
 
 def build_confidence_chart(df: pd.DataFrame, threshold_pct: float) -> alt.Chart:
@@ -243,7 +276,33 @@ def build_confidence_chart(df: pd.DataFrame, threshold_pct: float) -> alt.Chart:
         color="#00d4ff", strokeDash=[5, 4], strokeWidth=2
     ).encode(y="y:Q")
 
-    return (bars + rule).properties(height=220, background="#111827").configure_view(strokeWidth=0)
+    return (bars + rule).properties(height=210, background="#111827").configure_view(strokeWidth=0)
+
+
+def build_model_zoo_chart() -> alt.Chart:
+    zoo = pd.DataFrame(
+        [
+            {"Model": "YOLOv8n", "Params (M)": 3.2, "Task": "Detection & Tracking", "Color": "#00d4ff"},
+            {"Model": "YOLOv8n-cls", "Params (M)": 2.7, "Task": "YOLO Classification", "Color": "#6366f1"},
+            {"Model": "MobileNetV3", "Params (M)": 2.5, "Task": "Edge Crop Classifier", "Color": "#10b981"},
+            {"Model": "EfficientNetB0", "Params (M)": 5.3, "Task": "Balanced Classifier", "Color": "#f59e0b"},
+            {"Model": "ResNet34", "Params (M)": 21.8, "Task": "High-Capacity Classifier", "Color": "#ef4444"},
+        ]
+    )
+    bars = (
+        alt.Chart(zoo)
+        .mark_bar(cornerRadiusEnd=4, height=22)
+        .encode(
+            x=alt.X("Params (M):Q", axis=alt.Axis(gridColor="#1f2937", labelColor="#94a3b8", titleColor="#cbd5e1")),
+            y=alt.Y("Model:N", sort="x", title=None, axis=alt.Axis(labelColor="#f8fafc", labelFontWeight="bold")),
+            color=alt.Color("Model:N", scale=alt.Scale(domain=zoo["Model"].tolist(), range=zoo["Color"].tolist()), legend=None),
+            tooltip=["Model", "Params (M)", "Task"],
+        )
+    )
+    labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#f8fafc", fontWeight="bold").encode(
+        text="Params (M):Q"
+    )
+    return (bars + labels).properties(height=220, background="#111827").configure_view(strokeWidth=0)
 
 
 def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[Tuple[str, float, Image.Image]]:
@@ -274,10 +333,11 @@ st.markdown(
             <span class="tech-badge">YOLOv8</span>
             <span class="tech-badge">ByteTrack</span>
             <span class="tech-badge">PyTorch</span>
-            <span class="tech-badge">ONNX Export</span>
+            <span class="tech-badge">ONNX / TorchScript</span>
+            <span class="tech-badge">Docker</span>
         </div>
         <h1>♻️ OptiSort Studio</h1>
-        <p>High-contrast computer vision workspace for real-time object detection, two-stage material classification, and batch sorting analytics.</p>
+        <p>Ultralytics-inspired computer vision workspace for real-time object detection, ByteTrack tracking, two-stage material classification, and batch analytics.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -320,91 +380,141 @@ with st.sidebar:
 
 # --- Tabs ---
 tab_index, tab_single, tab_batch = st.tabs(
-    ["🏠 Overview & Workflow", "🎯 Live Detection & Crops", "📦 Batch Analytics"]
+    ["🏠 Overview & Model Zoo", "🎯 Live Detection & Crops", "📦 Batch Analytics"]
 )
 
 with tab_index:
-    st.subheader("System Architecture & Pipeline")
+    st.subheader("Supported Vision Tasks")
     st.markdown(
         """
-        <div class="workflow-grid">
-            <div class="wf-card">
-                <div class="wf-step">01 / Ingest</div>
-                <div class="wf-title">Image / Stream</div>
-                <p class="wf-desc">Accepts uploaded photos, camera snapshots, batch folders, or live webcam frames.</p>
+        <div class="task-grid">
+            <div class="task-card" style="border-top: 3px solid #00d4ff;">
+                <span class="task-tag" style="background:#0c4a6e; color:#38bdf8;">Detect</span>
+                <div class="task-title">YOLOv8n Object Detection</div>
+                <p class="task-desc">Localizes recyclable items with bounding boxes, confidence scores, and material color coding.</p>
             </div>
-            <div class="wf-card">
-                <div class="wf-step">02 / Localize</div>
-                <div class="wf-title">YOLOv8 + ByteTrack</div>
-                <p class="wf-desc">Detects bounding boxes and maintains persistent track IDs across video frames.</p>
+            <div class="task-card" style="border-top: 3px solid #10b981;">
+                <span class="task-tag" style="background:#064e3b; color:#34d399;">Track</span>
+                <div class="task-title">ByteTrack Multi-Object ID</div>
+                <p class="task-desc">Maintains persistent #ID tags across webcam/video frames for accurate unique-item counting.</p>
             </div>
-            <div class="wf-card">
-                <div class="wf-step">03 / Classify</div>
-                <div class="wf-title">Material Mapping</div>
-                <p class="wf-desc">Maps detections or runs two-stage PyTorch ResNet/MobileNet/EfficientNet crop inference.</p>
-            </div>
-            <div class="wf-card">
-                <div class="wf-step">04 / Export</div>
-                <div class="wf-title">Analytics & ONNX</div>
-                <p class="wf-desc">Generates Altair telemetry charts, CSV/JSON reports, and deployable ONNX weights.</p>
+            <div class="task-card" style="border-top: 3px solid #f59e0b;">
+                <span class="task-tag" style="background:#451a03; color:#fbbf24;">Classify</span>
+                <div class="task-title">YOLOv8-cls &amp; PyTorch</div>
+                <p class="task-desc">Supports native YOLOv8-cls plus ResNet34, MobileNetV3, and EfficientNetB0 transfer learning.</p>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Detection Engine", "YOLOv8n", "Ultralytics")
-    m2.metric("Tracker", "ByteTrack", "Multi-Object ID")
-    m3.metric("PyTorch Backbones", "3", "ResNet34 / MobileNetV3 / EfficientNet")
-    m4.metric("Target Categories", str(len(CATEGORY_HEX)), "Color-Coded")
-
-    col_left, col_right = st.columns([1.2, 1])
-    with col_left:
-        st.subheader("Visual Pipeline Preview")
-        st.image(make_demo_sample_image(), caption="OptiSort Material Color Encoding", use_container_width=True)
-    with col_right:
-        st.subheader("CLI & SDK Quickstart")
-        st.code(
-            """# Single image detection
-optisort predict --source image.jpg --save
-
-# Live webcam with ByteTrack
-optisort track --source 0
-
-# YOLOv8-cls image classification
-optisort classify --source image.jpg
-
-# Validate & export to ONNX
-optisort val --data dataset/data.yaml
-optisort export --format onnx""",
-            language="powershell",
-        )
-
-with tab_single:
-    input_mode = st.radio("Input Source", ["Upload Image", "Camera Snapshot"], horizontal=True)
-    uploaded = (
-        st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "webp"], key="single_upload")
-        if input_mode == "Upload Image"
-        else st.camera_input("Take a snapshot")
+    st.subheader("4-Stage Processing Pipeline")
+    st.markdown(
+        """
+        <div class="workflow-grid">
+            <div class="wf-card">
+                <div class="wf-step">01 / Ingest</div>
+                <div class="wf-title">Image / Stream</div>
+                <p class="wf-desc">Uploaded images, camera snapshots, batch folders, or live webcam.</p>
+            </div>
+            <div class="wf-card">
+                <div class="wf-step">02 / Localize</div>
+                <div class="wf-title">YOLOv8 + ByteTrack</div>
+                <p class="wf-desc">Detects bounding boxes and assigns persistent tracking IDs.</p>
+            </div>
+            <div class="wf-card">
+                <div class="wf-step">03 / Classify</div>
+                <div class="wf-title">Two-Stage Crop AI</div>
+                <p class="wf-desc">Maps COCO labels or runs PyTorch crop classification.</p>
+            </div>
+            <div class="wf-card">
+                <div class="wf-step">04 / Export</div>
+                <div class="wf-title">Telemetry &amp; ONNX</div>
+                <p class="wf-desc">Altair charts, PNG/JSON/CSV reports, and ONNX export.</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
-    if uploaded is not None:
-        pil_image = Image.open(uploaded).convert("RGB")
-
-        if mode == "Object Detection (YOLOv8)":
-            image_bgr = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
-            detector = load_detector(
-                model_path,
-                confidence,
-                use_mapping,
-                crop_weights,
-                crop_backbone,
-                crop_indices,
+    col_zoo, col_preview = st.columns([1.15, 1])
+    with col_zoo:
+        st.subheader("Model Zoo Footprint (Parameters)")
+        st.altair_chart(build_model_zoo_chart(), use_container_width=True)
+        with st.expander("📋 View Full Model Zoo & Export Matrix"):
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {"Model": "yolov8n.pt", "Task": "Detect / Track", "Input": "640×640", "Export": "ONNX, TorchScript, OpenVINO"},
+                        {"Model": "yolov8n-cls.pt", "Task": "Classify (YOLO)", "Input": "224×224", "Export": "ONNX, TorchScript, OpenVINO"},
+                        {"Model": "resnet34", "Task": "Classify (PyTorch)", "Input": "224×224", "Export": "PyTorch (.pth)"},
+                        {"Model": "mobilenet_v3", "Task": "Edge Crop Classifier", "Input": "224×224", "Export": "PyTorch (.pth)"},
+                        {"Model": "efficientnet_b0", "Task": "Balanced Classifier", "Input": "224×224", "Export": "PyTorch (.pth)"},
+                    ]
+                ),
+                use_container_width=True,
+                hide_index=True,
             )
-            result = detector.predict(image_bgr)
-            annotated_pil = Image.fromarray(cv2.cvtColor(result.annotated_bgr, cv2.COLOR_BGR2RGB))
 
+    with col_preview:
+        st.subheader("Visual Encoding & Quickstart")
+        st.image(make_demo_sample_image(), caption="Material Category Color Encoding", use_container_width=True)
+        q_cli, q_py, q_doc = st.tabs(["CLI", "Python SDK", "Docker"])
+        with q_cli:
+            st.code(
+                "optisort predict --source image.jpg --save\n"
+                "optisort track --source 0\n"
+                "optisort export --model yolov8n.pt --format onnx",
+                language="powershell",
+            )
+        with q_py:
+            st.code(
+                "from optisort import OptiSortDetector\n"
+                "detector = OptiSortDetector('yolov8n.pt', confidence=0.35)\n"
+                "res = detector.predict(frame)\n"
+                "print(res.category_counts)",
+                language="python",
+            )
+        with q_doc:
+            st.code(
+                "docker build -t optisort-studio .\n"
+                "docker run -p 8501:8501 optisort-studio",
+                language="bash",
+            )
+
+with tab_single:
+    c_src, c_sample = st.columns([2, 1])
+    with c_src:
+        input_mode = st.radio("Input Source", ["Upload Image", "Camera Snapshot"], horizontal=True)
+    with c_sample:
+        use_sample = st.toggle("Use Built-in Test Card", value=False)
+
+    uploaded = None
+    if not use_sample:
+        uploaded = (
+            st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "webp"], key="single_upload")
+            if input_mode == "Upload Image"
+            else st.camera_input("Take a snapshot")
+        )
+
+    pil_image = make_demo_sample_image() if use_sample else (Image.open(uploaded).convert("RGB") if uploaded else None)
+
+    if pil_image is not None:
+        if mode == "Object Detection (YOLOv8)":
+            with st.status("Running YOLOv8 inference...", expanded=False) as status:
+                image_bgr = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
+                detector = load_detector(
+                    model_path,
+                    confidence,
+                    use_mapping,
+                    crop_weights,
+                    crop_backbone,
+                    crop_indices,
+                )
+                result = detector.predict(image_bgr)
+                status.update(label=f"Completed in {result.inference_ms:.1f} ms", state="complete")
+
+            annotated_pil = Image.fromarray(cv2.cvtColor(result.annotated_bgr, cv2.COLOR_BGR2RGB))
             available_cats = sorted({d.category for d in result.detections})
             selected_cats = st.multiselect("Filter Categories", options=available_cats, default=available_cats)
             filtered_dets = [d for d in result.detections if d.category in selected_cats]
@@ -453,7 +563,7 @@ with tab_single:
 
             with col_charts:
                 if not filtered_dets:
-                    st.info("No detections above the current threshold.")
+                    st.info("No detections above the current threshold. Upload a real photo with bottles, cups, fruit, or books.")
                 else:
                     df_dets = pd.DataFrame(
                         [
