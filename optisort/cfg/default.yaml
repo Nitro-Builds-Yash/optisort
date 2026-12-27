@@ -1,0 +1,11 @@
+# Default OptiSort configuration (Ultralytics-style YAML config)
+
+task: detect          # detect | classify
+mode: predict         # predict | track | train | export
+model: yolov8n.pt     # yolov8n.pt (detect) or yolov8n-cls.pt (classify)
+source: "0"           # image path or webcam index
+conf: 0.35            # confidence threshold
+imgsz: 640            # inference/training image size
+tracker: bytetrack.yaml
+save: false
+format: onnx          # export format: onnx | torchscript | openvino | engine

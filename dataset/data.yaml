@@ -1,0 +1,13 @@
+# Template YOLO dataset config for custom OptiSort training
+# Place your images and labels in dataset/images/{train,val} and dataset/labels/{train,val}
+
+path: ./dataset
+train: images/train
+val: images/val
+
+names:
+  0: Plastic
+  1: Glass
+  2: Metal
+  3: Paper
+  4: Organic

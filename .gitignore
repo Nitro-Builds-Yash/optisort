@@ -1,0 +1,24 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Model weights & outputs
+*.pt
+*.pth
+*.onnx
+*.engine
+runs/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
