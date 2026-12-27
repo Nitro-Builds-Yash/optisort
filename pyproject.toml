@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optisort"
-version = "0.2.0"
+version = "0.3.0"
 description = "Real-time recyclable material detection, ByteTrack tracking, and classification powered by Ultralytics YOLOv8."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,3 +22,6 @@ optisort = "optisort.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["optisort*"]
+
+[tool.setuptools.package-data]
+"optisort" = ["cfg/*.yaml"]
