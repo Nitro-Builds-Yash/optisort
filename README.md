@@ -29,8 +29,14 @@
 
 <div align="center">
   <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Studio Overview & Workflow" width="100%" />
-  <p><em>OptiSort Studio — Dark-technical workspace with 4-stage pipeline cards, material color legend, live metrics, and Altair telemetry.</em></p>
+  <p><em>OptiSort Studio — Dark-technical workspace with task cards, 4-stage pipeline, Altair Model Zoo chart, and material color legend.</em></p>
 </div>
+
+| Tab | Purpose | Interactive Elements |
+| :--- | :--- | :--- |
+| **🏠 Overview & Model Zoo** | System index & benchmarks | **Detect / Track / Classify** task cards, 4-stage pipeline, **Altair Model Zoo parameter chart**, expandable export matrix, `CLI` / `Python SDK` / `Docker` quickstart tabs |
+| **🎯 Live Detection & Crops** | Single image & camera inference | **Built-in Test Card** toggle, `st.status` inference indicator, side-by-side comparison, Altair category & confidence-threshold charts, **detected object crop thumbnails**, PNG & JSON export |
+| **📦 Batch Analytics** | Multi-image sorting telemetry | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
 
 ---
 
