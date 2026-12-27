@@ -25,18 +25,18 @@
 
 ---
 
-## 📸 OptiSort Studio Preview
+## 📸 OptiSort Workbench Preview
 
 <div align="center">
-  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Studio — Hybrid Emerald-Violet UI & Gamified XP HUD" width="100%" />
-  <p><em>OptiSort Studio — Hybrid Emerald + Electric Violet workspace with an easy 3-step sorting workflow, gamified Operator XP &amp; Rank HUD, Model Zoo chart, and material color legend.</em></p>
+  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Workbench — Dark-Glass Vision UI" width="100%" />
+  <p><em>OptiSort Workbench — Clean dark-glass computer vision interface with an inline pipeline toolbar, material color spectrum, Altair analytics, and extracted object crops.</em></p>
 </div>
 
-| Tab | Purpose | Interactive Elements |
+| Tab | Purpose | Key Features |
 | :--- | :--- | :--- |
-| **🏠 How It Works & Model Zoo** | Guided onboarding & benchmarks | **3-Step Sorting Workflow** (`Input` → `Detect & Sort` → `Score & Export`), **Operator XP/Rank HUD** (`Rookie Sorter` → `Eco Specialist` → `Vision Master`), **Altair Model Zoo chart**, `CLI` / `Python SDK` / `Docker` tabs |
-| **🎯 Live Detection & Crops** | Single image & camera inference | **Built-in Test Card** toggle, `st.status` XP telemetry, side-by-side comparison, Altair category & confidence-threshold charts, **detected object crop thumbnails**, PNG & JSON export |
-| **📦 Batch Analytics** | Multi-image sorting telemetry | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
+| **🔬 Vision Workbench** | Single image, camera & calibration | Inline pipeline toolbar, side-by-side comparison, Altair category & confidence charts, **extracted object crops**, PNG & JSON export |
+| **📦 Batch Processor** | Multi-image sorting analytics | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
+| **📐 Architecture & CLI** | Model reference & commands | Supported models table (`YOLOv8n`, `YOLOv8n-cls`, `ResNet34`, `MobileNetV3`, `EfficientNetB0`) and CLI quickstart |
 
 ---
 
