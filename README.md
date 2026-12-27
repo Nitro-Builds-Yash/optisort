@@ -86,6 +86,20 @@ flowchart LR
 
 ---
 
+## 🧠 Supported Model Zoo & Export Formats
+
+| Model | Task | Input Size | Role in OptiSort |
+| :--- | :--- | :--- | :--- |
+| `yolov8n.pt` | Object Detection & Tracking | `640×640` | Fast real-time localization + ByteTrack IDs |
+| `yolov8n-cls.pt` | Image Classification | `224×224` | Ultralytics native top-k classification |
+| `resnet34` | Two-Stage / Standalone Classifier | `224×224` | High-accuracy custom waste classification |
+| `mobilenet_v3` | Two-Stage / Edge Classifier | `224×224` | Lightweight CPU/edge crop classification |
+| `efficientnet_b0` | Two-Stage / Standalone Classifier | `224×224` | Balanced accuracy-to-parameter backbone |
+
+**Export Runtimes:** `PyTorch (.pt / .pth)` · `ONNX (.onnx)` · `TorchScript (.torchscript)` · `OpenVINO` · `TensorRT (.engine)`
+
+---
+
 ## 📦 Quickstart
 
 ### 1. Install Release Wheel (`v0.3.0`)
