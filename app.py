@@ -17,6 +17,7 @@ from optisort.categories import CATEGORY_COLORS_BGR
 from optisort.classification.engine import load_class_indices, predict_pil_image
 from optisort.classification.model import SUPPORTED_BACKBONES, build_classifier
 from optisort.detector import Detection, OptiSortDetector
+from optisort.explainability import SUPPORTED_CAM_METHODS, generate_cam_overlay
 from optisort.runner import build_detector_from_options
 from optisort.yolo_classifier import OptiSortYoloClassifier
 
@@ -267,6 +268,8 @@ with left_rail:
         backbone = st.selectbox("Backbone", SUPPORTED_BACKBONES, index=0)
         weights_path = st.text_input("Weights (.pth, optional)", value="")
         indices_path = st.text_input("Class Indices JSON", value="class_indices.json")
+        show_cam = st.toggle("Grad-CAM Explainability", value=True)
+        cam_method = st.selectbox("CAM Method", SUPPORTED_CAM_METHODS, index=0) if show_cam else "GradCAM"
 
     if workspace_view == "Single Image":
         st.markdown("**3. Input Image**")
@@ -400,7 +403,21 @@ with right_canvas:
             model, device = load_pytorch_classifier(backbone, len(class_indices), weights_path)
             ranked = predict_pil_image(model, pil_image, class_indices, device)
             c1, c2 = st.columns([1.2, 1])
-            c1.image(pil_image, caption="Input Image", use_container_width=True)
+            with c1:
+                if show_cam:
+                    cam_img = generate_cam_overlay(model, backbone, pil_image, device, method=cam_method)
+                    g_a, g_b = st.columns(2)
+                    g_a.image(pil_image, caption="Input Image", use_container_width=True)
+                    g_b.image(cam_img, caption=f"{cam_method} Heatmap", use_container_width=True)
+                    st.download_button(
+                        "Download Grad-CAM PNG",
+                        data=pil_to_png_bytes(cam_img),
+                        file_name="optisort_gradcam.png",
+                        mime="image/png",
+                        use_container_width=True,
+                    )
+                else:
+                    st.image(pil_image, caption="Input Image", use_container_width=True)
             with c2:
                 st.metric("Top Class", ranked[0][0], f"{ranked[0][1]:.1%}")
                 for label, prob in ranked:

@@ -34,7 +34,7 @@
 
 | View | Purpose | Key Features |
 | :--- | :--- | :--- |
-| **Single Image** | Live detection & classification | Left-rail controls (`Upload`, `Webcam`, `Sample Card`), side-by-side comparison, Altair category chart, detected crops, PNG & JSON export |
+| **Single Image** | Live detection, classification & XAI | Left-rail controls (`Upload`, `Webcam`, `Sample Card`), side-by-side comparison, **Grad-CAM / GradCAM++ / EigenCAM** heatmaps, Altair chart, detected crops, PNG & JSON export |
 | **Batch Folder** | Multi-image sorting analytics | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
 | **Models & CLI** | Model reference & commands | Supported models table (`YOLOv8n`, `YOLOv8n-cls`, `ResNet34`, `MobileNetV3`, `EfficientNetB0`) and CLI quickstart |
 
@@ -87,6 +87,7 @@ flowchart LR
 | **Classify (YOLO)** | `yolov8n-cls.pt` | `optisort classify --source img.jpg` | Top-5 probabilities + latency |
 | **Classify (PyTorch)** | `resnet34` / `mobilenet_v3` / `efficientnet_b0` | `python predict_classifier.py ...` | Custom-trained waste class probabilities |
 | **Two-Stage Crops** | `YOLOv8` + `.pth` classifier | `optisort predict --classifier-weights best.pth` | Per-crop PyTorch classification inside YOLO boxes |
+| **Explainability (XAI)** | `GradCAM` / `GradCAM++` / `EigenCAM` | `generate_cam_overlay(...)` / UI toggle | Visual activation heatmaps showing where the classifier looks |
 | **Validate** | `yolov8n.pt` | `optisort val --data dataset/data.yaml` | `mAP50` and `mAP50-95` metrics |
 | **Export** | `onnx` / `torchscript` / `openvino` | `optisort export --format onnx` | Production deployment weights |
 
