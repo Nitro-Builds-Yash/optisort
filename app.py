@@ -1,4 +1,4 @@
-"""OptiSort Workbench — Glassmorphic, easy-to-understand computer vision UI."""
+"""OptiSort — Clean Light-Lab Split-Inspector UI."""
 
 import io
 import json
@@ -21,8 +21,8 @@ from optisort.runner import build_detector_from_options
 from optisort.yolo_classifier import OptiSortYoloClassifier
 
 st.set_page_config(
-    page_title="OptiSort Workbench",
-    page_icon="🔬",
+    page_title="OptiSort",
+    page_icon="♻️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -39,123 +39,64 @@ st.markdown(
     """
     <style>
     .stApp {
-        background:
-            radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 38%),
-            radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.18) 0%, transparent 40%),
-            radial-gradient(circle at 50% 88%, rgba(255, 107, 74, 0.12) 0%, transparent 42%),
-            #07090f;
-        color: #f8fafc;
+        background-color: #f8fafc;
+        color: #0f172a;
     }
-    .glass-hero {
+    .topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1.25rem 1.6rem;
-        border-radius: 18px;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-        backdrop-filter: blur(20px) saturate(160%);
+        padding: 0.85rem 1.25rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
         margin-bottom: 1rem;
     }
-    .wb-title {
-        font-size: 1.85rem;
+    .topbar-brand {
+        font-size: 1.35rem;
         font-weight: 800;
-        letter-spacing: -0.03em;
-        color: #ffffff;
+        color: #0f172a;
+        letter-spacing: -0.02em;
         margin: 0;
     }
-    .wb-sub {
-        font-size: 0.92rem;
-        color: #cbd5e1;
-        margin: 0.25rem 0 0 0;
+    .topbar-meta {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
     }
-    .wb-dot {
+    .pill-tag {
         display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: #38bdf8;
-        margin-right: 0.55rem;
-        box-shadow: 0 0 12px #38bdf8;
-    }
-    .wb-chips {
-        display: flex;
-        gap: 0.45rem;
-        flex-wrap: wrap;
-    }
-    .wb-chip {
-        padding: 0.28rem 0.72rem;
-        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
         font-size: 0.74rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        background: rgba(255, 255, 255, 0.07);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #e2e8f0;
-        backdrop-filter: blur(10px);
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        margin-left: 0.35rem;
     }
-    .step-glass-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.9rem;
-        margin: 0.5rem 0 1.15rem 0;
+    .panel-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 0.85rem;
     }
-    .step-glass {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
-        border: 1px solid rgba(255, 255, 255, 0.13);
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(16px) saturate(150%);
-        border-radius: 14px;
-        padding: 0.95rem 1.1rem;
-    }
-    .step-badge {
+    .cat-chip {
         display: inline-block;
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         padding: 0.18rem 0.55rem;
-        border-radius: 999px;
-        margin-bottom: 0.4rem;
-    }
-    .step-title {
-        font-size: 1rem;
+        border-radius: 5px;
+        font-size: 0.74rem;
         font-weight: 700;
         color: #ffffff;
-        margin: 0.1rem 0;
-    }
-    .step-text {
-        font-size: 0.83rem;
-        color: #cbd5e1;
-        margin: 0;
-        line-height: 1.4;
-    }
-    .cat-tag {
-        display: inline-block;
-        padding: 0.24rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-right: 0.32rem;
-        margin-bottom: 0.32rem;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        margin-right: 0.25rem;
+        margin-bottom: 0.25rem;
     }
     div[data-testid="stMetric"] {
-        background: rgba(255, 255, 255, 0.045);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
-        backdrop-filter: blur(14px);
-        border-radius: 14px;
-        padding: 0.8rem 1rem;
-    }
-    div[data-baseweb="tab-list"] {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        border-radius: 12px;
-        padding: 0.25rem 0.45rem;
-        backdrop-filter: blur(12px);
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem;
     }
     </style>
     """,
@@ -215,11 +156,11 @@ def pil_to_png_bytes(image: Image.Image) -> bytes:
 
 
 def make_sample_scene() -> Image.Image:
-    """Create a clean calibration & material color spectrum reference image."""
-    img = Image.new("RGB", (720, 340), color=(11, 15, 25))
+    """Create a clean light-mode calibration & material color reference card."""
+    img = Image.new("RGB", (720, 340), color=(248, 250, 252))
     draw = ImageDraw.Draw(img)
-    draw.rectangle([16, 16, 704, 324], outline=(56, 189, 248), width=2)
-    draw.text((34, 30), "OPTISORT CALIBRATION · MATERIAL COLOR SPECTRUM", fill=(186, 230, 253))
+    draw.rectangle([16, 16, 704, 324], outline=(203, 213, 225), width=2)
+    draw.text((34, 30), "OPTISORT MATERIAL COLOR REFERENCE", fill=(15, 23, 42))
     zones = [
         ("PLASTIC", (235, 140, 40), (36, 70, 152, 260)),
         ("GLASS", (50, 200, 180), (170, 70, 286, 260)),
@@ -228,8 +169,8 @@ def make_sample_scene() -> Image.Image:
         ("ORGANIC", (75, 180, 70), (572, 70, 686, 260)),
     ]
     for label, color, box in zones:
-        draw.rectangle(box, fill=color, outline=(248, 250, 252), width=2)
-        draw.text((box[0] + 10, box[3] + 14), label, fill=(241, 245, 249))
+        draw.rectangle(box, fill=color, outline=(15, 23, 42), width=2)
+        draw.text((box[0] + 10, box[3] + 14), label, fill=(51, 65, 85))
     return img
 
 
@@ -240,46 +181,24 @@ def build_category_chart(df: pd.DataFrame) -> alt.Chart:
 
     bars = (
         alt.Chart(counts)
-        .mark_bar(cornerRadiusEnd=6, height=22)
+        .mark_bar(cornerRadiusEnd=4, height=20)
         .encode(
-            x=alt.X("Count:Q", title="Items", axis=alt.Axis(gridColor="rgba(255,255,255,0.08)", labelColor="#cbd5e1", titleColor="#e2e8f0")),
-            y=alt.Y("Category:N", sort="-x", title=None, axis=alt.Axis(labelColor="#ffffff", labelFontWeight="bold")),
+            x=alt.X("Count:Q", title="Count", axis=alt.Axis(gridColor="#e2e8f0", labelColor="#475569", titleColor="#334155")),
+            y=alt.Y("Category:N", sort="-x", title=None, axis=alt.Axis(labelColor="#0f172a", labelFontWeight="bold")),
             color=alt.Color("Category:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
             tooltip=["Category", "Count"],
         )
     )
-    labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#ffffff", fontWeight="bold").encode(
+    labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#0f172a", fontWeight="bold").encode(
         text="Count:Q"
     )
-    return (bars + labels).properties(height=195, background="transparent").configure_view(strokeWidth=0)
-
-
-def build_confidence_chart(df: pd.DataFrame, threshold_pct: float) -> alt.Chart:
-    df_plot = df.reset_index().rename(columns={"index": "Item"})
-    df_plot["ItemLabel"] = df_plot.apply(lambda r: f"#{r['Item'] + 1} {r['Raw Label']}", axis=1)
-    domain = list(CATEGORY_HEX.keys())
-    range_colors = [CATEGORY_HEX[k] for k in domain]
-
-    bars = (
-        alt.Chart(df_plot)
-        .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
-        .encode(
-            x=alt.X("ItemLabel:N", sort=None, title=None, axis=alt.Axis(labelColor="#e2e8f0", labelAngle=-20)),
-            y=alt.Y("Confidence:Q", scale=alt.Scale(domain=[0, 100]), title="Confidence (%)", axis=alt.Axis(gridColor="rgba(255,255,255,0.08)", labelColor="#cbd5e1")),
-            color=alt.Color("Category:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
-            tooltip=["ItemLabel", "Category", "Confidence"],
-        )
-    )
-    rule = alt.Chart(pd.DataFrame({"y": [threshold_pct]})).mark_rule(
-        color="#38bdf8", strokeDash=[5, 4], strokeWidth=2
-    ).encode(y="y:Q")
-    return (bars + rule).properties(height=195, background="transparent").configure_view(strokeWidth=0)
+    return (bars + labels).properties(height=180, background="#ffffff").configure_view(strokeWidth=0)
 
 
 def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[Tuple[str, float, Image.Image]]:
     crops = []
     w, h = pil_image.size
-    for det in detections[:8]:
+    for det in detections[:6]:
         x1, y1, x2, y2 = det.box
         x1, y1 = max(0, x1), max(0, y1)
         x2, y2 = min(w, x2), min(h, y2)
@@ -288,123 +207,104 @@ def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[T
     return crops
 
 
-# --- Glass Hero Header ---
+# --- Minimal Top Bar ---
 st.markdown(
     """
-    <div class="glass-hero">
+    <div class="topbar">
         <div>
-            <p class="wb-title"><span class="wb-dot"></span>OptiSort Workbench</p>
-            <p class="wb-sub">Simple, visual object detection &amp; material sorting powered by YOLOv8 and PyTorch</p>
+            <p class="topbar-brand">♻️ OptiSort</p>
+            <p class="topbar-meta">Recyclable Material Detection &amp; Classification Inspector</p>
         </div>
-        <div class="wb-chips">
-            <span class="wb-chip">YOLOv8n</span>
-            <span class="wb-chip">YOLOv8-cls</span>
-            <span class="wb-chip">ByteTrack</span>
-            <span class="wb-chip">PyTorch</span>
-            <span class="wb-chip">ONNX</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-# --- 3-Step Plain-English Glass Guide ---
-st.markdown(
-    """
-    <div class="step-glass-grid">
-        <div class="step-glass">
-            <span class="step-badge" style="background:rgba(56,189,248,0.18); color:#7dd3fc;">1 · Choose Mode</span>
-            <div class="step-title">Detect or Classify</div>
-            <p class="step-text">Pick <b>Object Detection</b> to draw boxes around multiple items, or <b>Classification</b> for one whole image.</p>
-        </div>
-        <div class="step-glass">
-            <span class="step-badge" style="background:rgba(168,85,247,0.18); color:#d8b4fe;">2 · Add Image</span>
-            <div class="step-title">Upload or Snap</div>
-            <p class="step-text">Drop any photo (bottles, cups, cans, fruit, books), use your camera, or preview the Calibration Card.</p>
-        </div>
-        <div class="step-glass">
-            <span class="step-badge" style="background:rgba(16,185,129,0.18); color:#6ee7b7;">3 · Inspect &amp; Export</span>
-            <div class="step-title">Charts, Crops &amp; Files</div>
-            <p class="step-text">See category counts, confidence bars, cropped objects, and download PNG, JSON, or CSV reports.</p>
+        <div>
+            <span class="pill-tag">YOLOv8</span>
+            <span class="pill-tag">ByteTrack</span>
+            <span class="pill-tag">PyTorch</span>
+            <span class="pill-tag">ONNX</span>
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# --- Inline Control Toolbar ---
-with st.container():
-    t1, t2, t3, t4 = st.columns([1.4, 1.2, 1.2, 1.0])
-    with t1:
-        mode = st.selectbox(
-            "Pipeline Mode",
-            [
-                "Object Detection (YOLOv8)",
-                "Image Classification (YOLOv8-cls)",
-                "Image Classification (PyTorch)",
-            ],
-            help="Choose Object Detection to find multiple items with boxes, or Classification to label the whole image.",
-        )
-    with t2:
-        if mode == "Object Detection (YOLOv8)":
-            model_path = st.text_input("Model Weights", value="yolov8n.pt", help="Path to YOLO .pt detection weights.")
-        elif mode == "Image Classification (YOLOv8-cls)":
-            cls_model_path = st.text_input("Model Weights", value="yolov8n-cls.pt", help="Path to YOLO .pt classification weights.")
+# --- Split-Workspace Layout: Left Inspector Rail + Right Canvas ---
+left_rail, right_canvas = st.columns([1, 2.35], gap="large")
+
+with left_rail:
+    st.markdown("**1. Workspace View**")
+    workspace_view = st.segmented_control(
+        "Workspace View",
+        ["Single Image", "Batch Folder", "Models & CLI"],
+        default="Single Image",
+        label_visibility="collapsed",
+    )
+
+    st.markdown("**2. Detection / Classification Mode**")
+    mode = st.selectbox(
+        "Mode",
+        [
+            "Object Detection (YOLOv8)",
+            "Image Classification (YOLOv8-cls)",
+            "Image Classification (PyTorch)",
+        ],
+        label_visibility="collapsed",
+    )
+
+    confidence = 0.35
+    if mode == "Object Detection (YOLOv8)":
+        model_path = st.text_input("YOLO Weights", value="yolov8n.pt")
+        confidence = st.slider("Confidence Threshold", 0.10, 0.95, 0.35, 0.05)
+        use_mapping = st.toggle("Group into Material Categories", value=True)
+        use_two_stage = st.toggle("Two-Stage Crop Classifier (.pth)", value=False)
+        if use_two_stage:
+            crop_weights = st.text_input("Crop Weights (.pth)", value="")
+            crop_backbone = st.selectbox("Crop Backbone", SUPPORTED_BACKBONES, index=0)
+            crop_indices = st.text_input("Crop Indices JSON", value="class_indices.json")
         else:
-            backbone = st.selectbox("PyTorch Backbone", SUPPORTED_BACKBONES, index=0)
-    with t3:
-        if mode == "Object Detection (YOLOv8)":
-            confidence = st.slider("Confidence Filter", 0.10, 0.95, 0.35, 0.05, help="Hide detections below this confidence.")
-        elif mode == "Image Classification (PyTorch)":
-            weights_path = st.text_input("Custom .pth (optional)", value="")
-        else:
-            st.text_input("Input Size", value="224 × 224", disabled=True)
-    with t4:
-        if mode == "Object Detection (YOLOv8)":
-            use_mapping = st.toggle("Group into Materials", value=True, help="Map COCO object names into Plastic, Glass, Metal, Paper, Organic.")
-            use_two_stage = st.toggle("Two-Stage .pth", value=False, help="Run a custom PyTorch classifier on each detected box.")
-        elif mode == "Image Classification (PyTorch)":
-            indices_path = st.text_input("Class Indices", value="class_indices.json")
-
-    if mode == "Object Detection (YOLOv8)" and use_two_stage:
-        s1, s2, s3 = st.columns(3)
-        crop_weights = s1.text_input("Crop Classifier (.pth)", value="")
-        crop_backbone = s2.selectbox("Crop Backbone", SUPPORTED_BACKBONES, index=0)
-        crop_indices = s3.text_input("Crop Indices JSON", value="class_indices.json")
+            crop_weights, crop_backbone, crop_indices = "", "resnet34", "class_indices.json"
+    elif mode == "Image Classification (YOLOv8-cls)":
+        cls_model_path = st.text_input("YOLO-cls Weights", value="yolov8n-cls.pt")
     else:
-        crop_weights, crop_backbone, crop_indices = "", "resnet34", "class_indices.json"
+        backbone = st.selectbox("Backbone", SUPPORTED_BACKBONES, index=0)
+        weights_path = st.text_input("Weights (.pth, optional)", value="")
+        indices_path = st.text_input("Class Indices JSON", value="class_indices.json")
 
-# --- Main Tabs ---
-tab_vision, tab_batch, tab_lab = st.tabs(["🔬 Vision Workbench", "📦 Batch Processor", "📐 Models & CLI"])
-
-with tab_vision:
-    in_col1, in_col2 = st.columns([2.1, 1])
-    with in_col1:
-        input_mode = st.radio("Input Source", ["Upload Image", "Camera Snapshot", "Calibration Card"], horizontal=True)
-    with in_col2:
-        legend_html = "".join(
-            f'<span class="cat-tag" style="background:{hx};">{cat}</span>'
-            for cat, hx in CATEGORY_HEX.items()
+    if workspace_view == "Single Image":
+        st.markdown("**3. Input Image**")
+        source_type = st.radio(
+            "Source",
+            ["Upload File", "Webcam Snapshot", "Sample Card"],
+            horizontal=True,
+            label_visibility="collapsed",
         )
-        st.markdown(legend_html, unsafe_allow_html=True)
+        uploaded_single = None
+        if source_type == "Upload File":
+            uploaded_single = st.file_uploader(
+                "Choose image",
+                type=["jpg", "jpeg", "png", "webp"],
+                label_visibility="collapsed",
+            )
+        elif source_type == "Webcam Snapshot":
+            uploaded_single = st.camera_input("Snapshot")
 
-    pil_image = None
-    if input_mode == "Calibration Card":
-        pil_image = make_sample_scene()
-    elif input_mode == "Upload Image":
-        up = st.file_uploader("Upload an image (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], label_visibility="collapsed")
-        if up is not None:
-            pil_image = Image.open(up).convert("RGB")
-    else:
-        cam = st.camera_input("Capture frame")
-        if cam is not None:
-            pil_image = Image.open(cam).convert("RGB")
+    st.divider()
+    st.caption("Material Color Key")
+    st.markdown(
+        "".join(f'<span class="cat-chip" style="background:{hx};">{cat}</span>' for cat, hx in CATEGORY_HEX.items()),
+        unsafe_allow_html=True,
+    )
 
-    if pil_image is None:
-        st.info("Drop an image above (bottles, cups, cans, fruit, or books) or select **Calibration Card** to preview.")
-        st.image(make_sample_scene(), caption="Material Color Spectrum Preview", use_container_width=True)
-    else:
-        if mode == "Object Detection (YOLOv8)":
+with right_canvas:
+    if workspace_view == "Single Image":
+        pil_image = (
+            make_sample_scene()
+            if source_type == "Sample Card"
+            else (Image.open(uploaded_single).convert("RGB") if uploaded_single is not None else None)
+        )
+
+        if pil_image is None:
+            st.info("Upload an image on the left, take a webcam snapshot, or switch to **Sample Card** to preview.")
+            st.image(make_sample_scene(), caption="Sample Material Color Reference", use_container_width=True)
+        elif mode == "Object Detection (YOLOv8)":
             image_bgr = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
             detector = load_detector(
                 model_path,
@@ -417,132 +317,102 @@ with tab_vision:
             result = detector.predict(image_bgr)
             annotated_pil = Image.fromarray(cv2.cvtColor(result.annotated_bgr, cv2.COLOR_BGR2RGB))
 
-            available_cats = sorted({d.category for d in result.detections})
-            selected_cats = st.multiselect("Filter Shown Categories", options=available_cats, default=available_cats)
-            filtered_dets = [d for d in result.detections if d.category in selected_cats]
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Items", len(result.detections))
+            m2.metric("Categories", len(result.category_counts))
+            avg_conf = (
+                sum(d.confidence for d in result.detections) / len(result.detections) * 100
+                if result.detections
+                else 0.0
+            )
+            m3.metric("Avg Conf", f"{avg_conf:.1f}%")
+            m4.metric("Latency", f"{result.inference_ms:.1f} ms")
 
-            k1, k2, k3, k4 = st.columns(4)
-            k1.metric("Items Found", len(filtered_dets))
-            k2.metric("Categories", len({d.category for d in filtered_dets}))
-            avg_conf = (sum(d.confidence for d in filtered_dets) / len(filtered_dets) * 100) if filtered_dets else 0.0
-            k3.metric("Avg Confidence", f"{avg_conf:.1f}%")
-            k4.metric("Speed", f"{result.inference_ms:.1f} ms")
+            compare = st.toggle("Show Original Side-by-Side", value=False)
+            if compare:
+                c1, c2 = st.columns(2)
+                c1.image(pil_image, caption="Original", use_container_width=True)
+                c2.image(annotated_pil, caption="Detected", use_container_width=True)
+            else:
+                st.image(annotated_pil, caption="Detection Result", use_container_width=True)
 
-            col_left, col_right = st.columns([1.4, 1])
-            with col_left:
-                compare = st.toggle("Compare Original vs. Annotated", value=False)
-                if compare:
-                    c_a, c_b = st.columns(2)
-                    c_a.image(pil_image, caption="Original", use_container_width=True)
-                    c_b.image(annotated_pil, caption="Annotated", use_container_width=True)
-                else:
-                    st.image(annotated_pil, caption="OptiSort Detection Output", use_container_width=True)
-
-                d1, d2 = st.columns(2)
-                d1.download_button(
-                    "⬇️ Download PNG",
-                    data=pil_to_png_bytes(annotated_pil),
-                    file_name="optisort_output.png",
-                    mime="image/png",
-                    use_container_width=True,
+            if result.detections:
+                df_dets = pd.DataFrame(
+                    [
+                        {
+                            "Category": d.category,
+                            "Object": d.raw_label,
+                            "Confidence (%)": round(d.confidence * 100, 1),
+                        }
+                        for d in result.detections
+                    ]
                 )
-                payload = [
-                    {
-                        "category": d.category,
-                        "raw_label": d.raw_label,
-                        "confidence": round(d.confidence, 4),
-                        "box": list(d.box),
-                    }
-                    for d in filtered_dets
-                ]
-                d2.download_button(
-                    "⬇️ Download JSON",
-                    data=json.dumps(payload, indent=2),
-                    file_name="optisort_detections.json",
-                    mime="application/json",
-                    use_container_width=True,
-                )
-
-            with col_right:
-                if not filtered_dets:
-                    st.warning("No objects detected above the current confidence filter.")
-                else:
-                    df_dets = pd.DataFrame(
-                        [
-                            {
-                                "Category": d.category,
-                                "Raw Label": d.raw_label,
-                                "Confidence": round(d.confidence * 100, 1),
-                            }
-                            for d in filtered_dets
-                        ]
-                    )
-                    st.markdown("**Category Counts**")
+                r_chart, r_table = st.columns([1, 1.1])
+                with r_chart:
                     st.altair_chart(build_category_chart(df_dets), use_container_width=True)
-                    st.markdown("**Confidence vs. Filter Line**")
-                    st.altair_chart(build_confidence_chart(df_dets, confidence * 100), use_container_width=True)
+                with r_table:
+                    st.dataframe(df_dets, use_container_width=True, hide_index=True)
 
-            crops = extract_crops(pil_image, filtered_dets)
-            if crops:
-                st.subheader("Detected Object Crops")
-                crop_cols = st.columns(min(4, len(crops)))
-                for idx, (cat, conf, crop_img) in enumerate(crops):
-                    crop_cols[idx % len(crop_cols)].image(
-                        crop_img,
-                        caption=f"{cat} · {conf:.0%}",
-                        use_container_width=True,
-                    )
+                crops = extract_crops(pil_image, result.detections)
+                if crops:
+                    st.markdown("**Detected Crops**")
+                    c_cols = st.columns(min(6, len(crops)))
+                    for idx, (cat, conf, crop_img) in enumerate(crops):
+                        c_cols[idx % len(c_cols)].image(crop_img, caption=f"{cat} ({conf:.0%})", use_container_width=True)
+
+            dl1, dl2 = st.columns(2)
+            dl1.download_button(
+                "Download PNG",
+                data=pil_to_png_bytes(annotated_pil),
+                file_name="optisort_output.png",
+                mime="image/png",
+                use_container_width=True,
+            )
+            payload = [
+                {
+                    "category": d.category,
+                    "raw_label": d.raw_label,
+                    "confidence": round(d.confidence, 4),
+                    "box": list(d.box),
+                }
+                for d in result.detections
+            ]
+            dl2.download_button(
+                "Download JSON",
+                data=json.dumps(payload, indent=2),
+                file_name="optisort_detections.json",
+                mime="application/json",
+                use_container_width=True,
+            )
 
         elif mode == "Image Classification (YOLOv8-cls)":
             yolo_cls = load_yolo_classifier(cls_model_path)
             pred = yolo_cls.predict(pil_image, top_k=5)
-
-            c1, c2 = st.columns([1.3, 1])
+            c1, c2 = st.columns([1.2, 1])
             c1.image(pil_image, caption="Input Image", use_container_width=True)
             with c2:
-                st.metric("Top Prediction", pred.top_label, f"{pred.top_confidence:.1%}")
-                if pred.inference_ms > 0:
-                    st.caption(f"Speed: {pred.inference_ms:.1f} ms")
-                df_cls = pd.DataFrame(
-                    [{"Label": lbl, "Probability (%)": round(p * 100, 1)} for lbl, p in pred.ranked]
-                )
-                chart = (
-                    alt.Chart(df_cls)
-                    .mark_bar(cornerRadiusEnd=5, color="#38bdf8")
-                    .encode(
-                        x=alt.X("Probability (%):Q", scale=alt.Scale(domain=[0, 100])),
-                        y=alt.Y("Label:N", sort="-x", title=None),
-                        tooltip=["Label", "Probability (%)"],
-                    )
-                    .properties(height=210, background="transparent")
-                    .configure_view(strokeWidth=0)
-                )
-                st.altair_chart(chart, use_container_width=True)
+                st.metric("Top Class", pred.top_label, f"{pred.top_confidence:.1%}")
+                df_cls = pd.DataFrame([{"Label": l, "Prob (%)": round(p * 100, 1)} for l, p in pred.ranked])
+                st.dataframe(df_cls, use_container_width=True, hide_index=True)
 
         else:
             class_indices = load_class_indices(indices_path)
             model, device = load_pytorch_classifier(backbone, len(class_indices), weights_path)
             ranked = predict_pil_image(model, pil_image, class_indices, device)
-
-            c1, c2 = st.columns([1.3, 1])
+            c1, c2 = st.columns([1.2, 1])
             c1.image(pil_image, caption="Input Image", use_container_width=True)
             with c2:
-                top_label, top_prob = ranked[0]
-                st.metric("Top Prediction", top_label, f"{top_prob:.1%}")
+                st.metric("Top Class", ranked[0][0], f"{ranked[0][1]:.1%}")
                 for label, prob in ranked:
                     st.progress(prob, text=f"{label}: {prob:.1%}")
 
-with tab_batch:
-    batch_files = st.file_uploader(
-        "Upload multiple images to process together",
-        type=["jpg", "jpeg", "png", "webp"],
-        accept_multiple_files=True,
-        key="batch_upload",
-    )
-    if batch_files:
-        if mode != "Object Detection (YOLOv8)":
-            st.warning("Select `Object Detection (YOLOv8)` in the top toolbar to run batch processing.")
-        else:
+    elif workspace_view == "Batch Folder":
+        batch_files = st.file_uploader(
+            "Upload multiple images for batch sorting",
+            type=["jpg", "jpeg", "png", "webp"],
+            accept_multiple_files=True,
+        )
+        if batch_files and mode == "Object Detection (YOLOv8)":
             detector = load_detector(
                 model_path,
                 confidence,
@@ -551,37 +421,31 @@ with tab_batch:
                 crop_backbone,
                 crop_indices,
             )
-            progress = st.progress(0, text="Processing batch...")
+            progress = st.progress(0)
             rows: List[dict] = []
             gallery: List[tuple[str, Image.Image]] = []
-
             for idx, file in enumerate(batch_files):
                 pil_img = Image.open(file).convert("RGB")
                 bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
                 res = detector.predict(bgr)
-                ann_pil = Image.fromarray(cv2.cvtColor(res.annotated_bgr, cv2.COLOR_BGR2RGB))
-                gallery.append((file.name, ann_pil))
+                gallery.append((file.name, Image.fromarray(cv2.cvtColor(res.annotated_bgr, cv2.COLOR_BGR2RGB))))
                 for d in res.detections:
                     rows.append(
                         {
                             "Image": file.name,
                             "Category": d.category,
-                            "Raw Label": d.raw_label,
-                            "Confidence": round(d.confidence * 100, 1),
+                            "Object": d.raw_label,
+                            "Confidence (%)": round(d.confidence * 100, 1),
                         }
                     )
-                progress.progress((idx + 1) / len(batch_files), text=f"{idx + 1}/{len(batch_files)} processed")
+                progress.progress((idx + 1) / len(batch_files))
 
             if rows:
                 df_batch = pd.DataFrame(rows)
-                b1, b2, b3 = st.columns(3)
-                b1.metric("Images", len(batch_files))
-                b2.metric("Detections", len(df_batch))
-                b3.metric("Top Category", df_batch["Category"].mode().iloc[0])
                 st.altair_chart(build_category_chart(df_batch), use_container_width=True)
                 st.dataframe(df_batch, use_container_width=True, hide_index=True)
                 st.download_button(
-                    "⬇️ Download Batch CSV",
+                    "Download Batch CSV",
                     data=df_batch.to_csv(index=False).encode("utf-8"),
                     file_name="optisort_batch.csv",
                     mime="text/csv",
@@ -589,10 +453,10 @@ with tab_batch:
             cols = st.columns(min(3, len(gallery)))
             for idx, (fname, img) in enumerate(gallery):
                 cols[idx % len(cols)].image(img, caption=fname, use_container_width=True)
+        elif batch_files:
+            st.warning("Select `Object Detection (YOLOv8)` in the left panel to run batch detection.")
 
-with tab_lab:
-    c_m, c_c = st.columns(2)
-    with c_m:
+    else:
         st.subheader("Supported Models")
         st.dataframe(
             pd.DataFrame(
@@ -607,8 +471,7 @@ with tab_lab:
             use_container_width=True,
             hide_index=True,
         )
-    with c_c:
-        st.subheader("CLI Commands")
+        st.subheader("CLI Quickstart")
         st.code(
             "optisort predict --source image.jpg --save\n"
             "optisort track --source 0\n"

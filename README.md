@@ -25,18 +25,18 @@
 
 ---
 
-## 📸 OptiSort Workbench Preview
+## 📸 OptiSort UI Preview
 
 <div align="center">
-  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort Workbench — Dark-Glass Vision UI" width="100%" />
-  <p><em>OptiSort Workbench — Clean dark-glass computer vision interface with an inline pipeline toolbar, material color spectrum, Altair analytics, and extracted object crops.</em></p>
+  <img src="assets/screenshots/optisort_studio_overview.png" alt="OptiSort — Light-Lab Split-Inspector UI" width="100%" />
+  <p><em>OptiSort — Clean Light-Lab Split-Inspector interface with a left control rail, segmented workspace switcher, and live right-hand output canvas.</em></p>
 </div>
 
-| Tab | Purpose | Key Features |
+| View | Purpose | Key Features |
 | :--- | :--- | :--- |
-| **🔬 Vision Workbench** | Single image, camera & calibration | Inline pipeline toolbar, side-by-side comparison, Altair category & confidence charts, **extracted object crops**, PNG & JSON export |
-| **📦 Batch Processor** | Multi-image sorting analytics | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
-| **📐 Architecture & CLI** | Model reference & commands | Supported models table (`YOLOv8n`, `YOLOv8n-cls`, `ResNet34`, `MobileNetV3`, `EfficientNetB0`) and CLI quickstart |
+| **Single Image** | Live detection & classification | Left-rail controls (`Upload`, `Webcam`, `Sample Card`), side-by-side comparison, Altair category chart, detected crops, PNG & JSON export |
+| **Batch Folder** | Multi-image sorting analytics | Progress-tracked batch inference, aggregated Altair bar chart, interactive table, CSV export, annotated gallery |
+| **Models & CLI** | Model reference & commands | Supported models table (`YOLOv8n`, `YOLOv8n-cls`, `ResNet34`, `MobileNetV3`, `EfficientNetB0`) and CLI quickstart |
 
 ---
 
