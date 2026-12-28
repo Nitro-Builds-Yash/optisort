@@ -1,4 +1,4 @@
-"""OptiSort — Clean Light-Lab Split-Inspector UI."""
+"""OptiSort — Simple, plain-English recyclable sorting UI for everyone."""
 
 import io
 import json
@@ -35,6 +35,14 @@ def bgr_to_hex(bgr: Tuple[int, int, int]) -> str:
 
 
 CATEGORY_HEX: Dict[str, str] = {cat: bgr_to_hex(bgr) for cat, bgr in CATEGORY_COLORS_BGR.items()}
+CATEGORY_ICONS: Dict[str, str] = {
+    "Plastic": "🧴",
+    "Glass": "🍾",
+    "Metal": "🥫",
+    "Paper": "📄",
+    "Organic": "🍎",
+    "Other": "📦",
+}
 
 st.markdown(
     """
@@ -43,55 +51,46 @@ st.markdown(
         background-color: #f8fafc;
         color: #0f172a;
     }
-    .topbar {
+    .simple-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.85rem 1.25rem;
+        padding: 1rem 1.35rem;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
+        border-radius: 12px;
         margin-bottom: 1rem;
     }
-    .topbar-brand {
-        font-size: 1.35rem;
+    .simple-title {
+        font-size: 1.45rem;
         font-weight: 800;
         color: #0f172a;
-        letter-spacing: -0.02em;
         margin: 0;
     }
-    .topbar-meta {
-        font-size: 0.85rem;
-        color: #64748b;
-        margin: 0;
+    .simple-sub {
+        font-size: 0.92rem;
+        color: #475569;
+        margin: 0.15rem 0 0 0;
     }
-    .pill-tag {
-        display: inline-block;
-        padding: 0.2rem 0.6rem;
-        border-radius: 6px;
-        font-size: 0.74rem;
-        font-weight: 700;
+    .summary-banner {
+        padding: 0.85rem 1.1rem;
         background: #eff6ff;
-        color: #1d4ed8;
         border: 1px solid #bfdbfe;
-        margin-left: 0.35rem;
-    }
-    .panel-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 1rem 1.1rem;
-        margin-bottom: 0.85rem;
+        color: #1e3a8a;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.9rem;
     }
     .cat-chip {
         display: inline-block;
-        padding: 0.18rem 0.55rem;
-        border-radius: 5px;
-        font-size: 0.74rem;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
         font-weight: 700;
         color: #ffffff;
-        margin-right: 0.25rem;
-        margin-bottom: 0.25rem;
+        margin-right: 0.3rem;
+        margin-bottom: 0.3rem;
     }
     div[data-testid="stMetric"] {
         background: #ffffff;
@@ -157,17 +156,17 @@ def pil_to_png_bytes(image: Image.Image) -> bytes:
 
 
 def make_sample_scene() -> Image.Image:
-    """Create a clean light-mode calibration & material color reference card."""
-    img = Image.new("RGB", (720, 340), color=(248, 250, 252))
+    """Create a clear color-key sample image."""
+    img = Image.new("RGB", (720, 320), color=(248, 250, 252))
     draw = ImageDraw.Draw(img)
-    draw.rectangle([16, 16, 704, 324], outline=(203, 213, 225), width=2)
-    draw.text((34, 30), "OPTISORT MATERIAL COLOR REFERENCE", fill=(15, 23, 42))
+    draw.rectangle([14, 14, 706, 306], outline=(203, 213, 225), width=2)
+    draw.text((30, 28), "RECYCLING COLOR GUIDE", fill=(15, 23, 42))
     zones = [
-        ("PLASTIC", (235, 140, 40), (36, 70, 152, 260)),
-        ("GLASS", (50, 200, 180), (170, 70, 286, 260)),
-        ("METAL", (160, 160, 160), (304, 70, 420, 260)),
-        ("PAPER", (245, 190, 60), (438, 70, 554, 260)),
-        ("ORGANIC", (75, 180, 70), (572, 70, 686, 260)),
+        ("PLASTIC", (235, 140, 40), (36, 66, 152, 244)),
+        ("GLASS", (50, 200, 180), (170, 66, 286, 244)),
+        ("METAL", (160, 160, 160), (304, 66, 420, 244)),
+        ("PAPER", (245, 190, 60), (438, 66, 554, 244)),
+        ("ORGANIC", (75, 180, 70), (572, 66, 686, 244)),
     ]
     for label, color, box in zones:
         draw.rectangle(box, fill=color, outline=(15, 23, 42), width=2)
@@ -176,18 +175,18 @@ def make_sample_scene() -> Image.Image:
 
 
 def build_category_chart(df: pd.DataFrame) -> alt.Chart:
-    counts = df["Category"].value_counts().rename_axis("Category").reset_index(name="Count")
+    counts = df["Material"].value_counts().rename_axis("Material").reset_index(name="Count")
     domain = list(CATEGORY_HEX.keys())
     range_colors = [CATEGORY_HEX[k] for k in domain]
 
     bars = (
         alt.Chart(counts)
-        .mark_bar(cornerRadiusEnd=4, height=20)
+        .mark_bar(cornerRadiusEnd=4, height=22)
         .encode(
-            x=alt.X("Count:Q", title="Count", axis=alt.Axis(gridColor="#e2e8f0", labelColor="#475569", titleColor="#334155")),
-            y=alt.Y("Category:N", sort="-x", title=None, axis=alt.Axis(labelColor="#0f172a", labelFontWeight="bold")),
-            color=alt.Color("Category:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
-            tooltip=["Category", "Count"],
+            x=alt.X("Count:Q", title="Items Found", axis=alt.Axis(gridColor="#e2e8f0", labelColor="#475569", titleColor="#334155")),
+            y=alt.Y("Material:N", sort="-x", title=None, axis=alt.Axis(labelColor="#0f172a", labelFontWeight="bold")),
+            color=alt.Color("Material:N", scale=alt.Scale(domain=domain, range=range_colors), legend=None),
+            tooltip=["Material", "Count"],
         )
     )
     labels = bars.mark_text(align="left", baseline="middle", dx=6, color="#0f172a", fontWeight="bold").encode(
@@ -208,106 +207,158 @@ def extract_crops(pil_image: Image.Image, detections: List[Detection]) -> List[T
     return crops
 
 
-# --- Minimal Top Bar ---
+# --- Clean Plain-English Header ---
 st.markdown(
     """
-    <div class="topbar">
+    <div class="simple-header">
         <div>
-            <p class="topbar-brand">♻️ OptiSort</p>
-            <p class="topbar-meta">Recyclable Material Detection &amp; Classification Inspector</p>
+            <p class="simple-title">♻️ OptiSort</p>
+            <p class="simple-sub">Drop any photo to automatically find, label, and sort recyclable items.</p>
         </div>
         <div>
-            <span class="pill-tag">YOLOv8</span>
-            <span class="pill-tag">ByteTrack</span>
-            <span class="pill-tag">PyTorch</span>
-            <span class="pill-tag">ONNX</span>
+            <span class="cat-chip" style="background:#eb8c28;">🧴 Plastic</span>
+            <span class="cat-chip" style="background:#32c8b4;">🍾 Glass</span>
+            <span class="cat-chip" style="background:#9ca3af;">🥫 Metal</span>
+            <span class="cat-chip" style="background:#eab308;">📄 Paper</span>
+            <span class="cat-chip" style="background:#4bb446;">🍎 Organic</span>
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# --- Split-Workspace Layout: Left Inspector Rail + Right Canvas ---
-left_rail, right_canvas = st.columns([1, 2.35], gap="large")
+# --- Split Layout: Simple Left Controls + Clear Right Results ---
+left_rail, right_canvas = st.columns([1, 2.3], gap="large")
 
 with left_rail:
-    st.markdown("**1. Workspace View**")
-    workspace_view = st.segmented_control(
-        "Workspace View",
-        ["Single Image", "Batch Folder", "Models & CLI"],
-        default="Single Image",
-        label_visibility="collapsed",
-    )
-
-    st.markdown("**2. Detection / Classification Mode**")
-    mode = st.selectbox(
-        "Mode",
+    st.markdown("### 1. What do you want to do?")
+    task = st.radio(
+        "Task",
         [
-            "Object Detection (YOLOv8)",
-            "Image Classification (YOLOv8-cls)",
-            "Image Classification (PyTorch)",
+            "Find & Sort Items",
+            "Identify Main Item",
+            "Show AI Heatmap",
+            "Sort Multiple Photos",
         ],
         label_visibility="collapsed",
     )
 
     confidence = 0.35
-    if mode == "Object Detection (YOLOv8)":
-        model_path = st.text_input("YOLO Weights", value="yolov8n.pt")
-        confidence = st.slider("Confidence Threshold", 0.10, 0.95, 0.35, 0.05)
-        use_mapping = st.toggle("Group into Material Categories", value=True)
-        use_two_stage = st.toggle("Two-Stage Crop Classifier (.pth)", value=False)
-        if use_two_stage:
-            crop_weights = st.text_input("Crop Weights (.pth)", value="")
-            crop_backbone = st.selectbox("Crop Backbone", SUPPORTED_BACKBONES, index=0)
-            crop_indices = st.text_input("Crop Indices JSON", value="class_indices.json")
-        else:
-            crop_weights, crop_backbone, crop_indices = "", "resnet34", "class_indices.json"
-    elif mode == "Image Classification (YOLOv8-cls)":
-        cls_model_path = st.text_input("YOLO-cls Weights", value="yolov8n-cls.pt")
-    else:
-        backbone = st.selectbox("Backbone", SUPPORTED_BACKBONES, index=0)
-        weights_path = st.text_input("Weights (.pth, optional)", value="")
-        indices_path = st.text_input("Class Indices JSON", value="class_indices.json")
-        show_cam = st.toggle("Grad-CAM Explainability", value=True)
-        cam_method = st.selectbox("CAM Method", SUPPORTED_CAM_METHODS, index=0) if show_cam else "GradCAM"
+    if task in ("Find & Sort Items", "Sort Multiple Photos"):
+        confidence = st.slider(
+            "Detection Strictness",
+            min_value=0.10,
+            max_value=0.90,
+            value=0.35,
+            step=0.05,
+            help="Higher values show only items the AI is very sure about.",
+        )
 
-    if workspace_view == "Single Image":
-        st.markdown("**3. Input Image**")
-        source_type = st.radio(
-            "Source",
-            ["Upload File", "Webcam Snapshot", "Sample Card"],
-            horizontal=True,
+    if task != "Sort Multiple Photos":
+        st.markdown("### 2. Add a Photo")
+        source_type = st.segmented_control(
+            "Photo Source",
+            ["Upload", "Camera", "Sample"],
+            default="Upload",
             label_visibility="collapsed",
         )
         uploaded_single = None
-        if source_type == "Upload File":
+        if source_type == "Upload":
             uploaded_single = st.file_uploader(
-                "Choose image",
+                "Upload a photo (JPG, PNG)",
                 type=["jpg", "jpeg", "png", "webp"],
                 label_visibility="collapsed",
             )
-        elif source_type == "Webcam Snapshot":
-            uploaded_single = st.camera_input("Snapshot")
+        elif source_type == "Camera":
+            uploaded_single = st.camera_input("Take a photo")
 
-    st.divider()
-    st.caption("Material Color Key")
-    st.markdown(
-        "".join(f'<span class="cat-chip" style="background:{hx};">{cat}</span>' for cat, hx in CATEGORY_HEX.items()),
-        unsafe_allow_html=True,
-    )
+    # Technical settings tucked cleanly out of the way
+    with st.expander("⚙️ Advanced Settings (Optional)"):
+        model_path = st.text_input("Detection Model", value="yolov8n.pt")
+        cls_model_path = st.text_input("Classification Model", value="yolov8n-cls.pt")
+        use_mapping = st.checkbox("Group items into recycling materials", value=True)
+        use_two_stage = st.checkbox("Use custom PyTorch crop classifier (.pth)", value=False)
+        backbone = st.selectbox("PyTorch Backbone", SUPPORTED_BACKBONES, index=0)
+        weights_path = st.text_input("Custom Weights (.pth)", value="")
+        indices_path = st.text_input("Class Labels JSON", value="class_indices.json")
+        cam_method = st.selectbox("Heatmap Method", SUPPORTED_CAM_METHODS, index=0)
+
+        crop_weights = weights_path if use_two_stage else ""
+        crop_backbone = backbone
+        crop_indices = indices_path
 
 with right_canvas:
-    if workspace_view == "Single Image":
+    if task == "Sort Multiple Photos":
+        st.markdown("### Upload Multiple Photos")
+        batch_files = st.file_uploader(
+            "Select photos to sort together",
+            type=["jpg", "jpeg", "png", "webp"],
+            accept_multiple_files=True,
+        )
+        if not batch_files:
+            st.info("Select 2 or more photos above to see a combined sorting summary.")
+        else:
+            detector = load_detector(
+                model_path,
+                confidence,
+                use_mapping,
+                crop_weights,
+                crop_backbone,
+                crop_indices,
+            )
+            progress = st.progress(0, text="Sorting photos...")
+            rows: List[dict] = []
+            gallery: List[tuple[str, Image.Image]] = []
+            for idx, file in enumerate(batch_files):
+                pil_img = Image.open(file).convert("RGB")
+                bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+                res = detector.predict(bgr)
+                gallery.append((file.name, Image.fromarray(cv2.cvtColor(res.annotated_bgr, cv2.COLOR_BGR2RGB))))
+                for d in res.detections:
+                    rows.append(
+                        {
+                            "Photo": file.name,
+                            "Material": d.category,
+                            "Item": d.raw_label,
+                            "Confidence (%)": round(d.confidence * 100, 1),
+                        }
+                    )
+                progress.progress((idx + 1) / len(batch_files), text=f"Sorted {idx + 1} of {len(batch_files)} photos")
+
+            if rows:
+                df_batch = pd.DataFrame(rows)
+                st.markdown(
+                    f'<div class="summary-banner">Sorted {len(df_batch)} items across {len(batch_files)} photos. '
+                    f'Most common material: {df_batch["Material"].mode().iloc[0]}.</div>',
+                    unsafe_allow_html=True,
+                )
+                st.altair_chart(build_category_chart(df_batch), use_container_width=True)
+                st.dataframe(df_batch, use_container_width=True, hide_index=True)
+                st.download_button(
+                    "Save Batch Report (CSV)",
+                    data=df_batch.to_csv(index=False).encode("utf-8"),
+                    file_name="optisort_batch.csv",
+                    mime="text/csv",
+                )
+            else:
+                st.warning("No items found above the current strictness level. Try lowering Detection Strictness on the left.")
+
+            cols = st.columns(min(3, len(gallery)))
+            for idx, (fname, img) in enumerate(gallery):
+                cols[idx % len(cols)].image(img, caption=fname, use_container_width=True)
+
+    else:
         pil_image = (
             make_sample_scene()
-            if source_type == "Sample Card"
+            if source_type == "Sample"
             else (Image.open(uploaded_single).convert("RGB") if uploaded_single is not None else None)
         )
 
         if pil_image is None:
-            st.info("Upload an image on the left, take a webcam snapshot, or switch to **Sample Card** to preview.")
-            st.image(make_sample_scene(), caption="Sample Material Color Reference", use_container_width=True)
-        elif mode == "Object Detection (YOLOv8)":
+            st.info("Upload a photo on the left (like a bottle, cup, can, fruit, or book) or click **Sample** to see how it works.")
+            st.image(make_sample_scene(), caption="Recycling Color Guide", use_container_width=True)
+
+        elif task == "Find & Sort Items":
             image_bgr = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
             detector = load_detector(
                 model_path,
@@ -320,32 +371,29 @@ with right_canvas:
             result = detector.predict(image_bgr)
             annotated_pil = Image.fromarray(cv2.cvtColor(result.annotated_bgr, cv2.COLOR_BGR2RGB))
 
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Items", len(result.detections))
-            m2.metric("Categories", len(result.category_counts))
-            avg_conf = (
-                sum(d.confidence for d in result.detections) / len(result.detections) * 100
-                if result.detections
-                else 0.0
-            )
-            m3.metric("Avg Conf", f"{avg_conf:.1f}%")
-            m4.metric("Latency", f"{result.inference_ms:.1f} ms")
+            if result.detections:
+                summary_parts = [f"{cnt} {CATEGORY_ICONS.get(cat, '')} {cat}" for cat, cnt in sorted(result.category_counts.items())]
+                summary_text = f"Found {len(result.detections)} item(s): " + ", ".join(summary_parts)
+            else:
+                summary_text = "No items found yet. Try lowering Detection Strictness or uploading a photo with bottles, cups, or fruit."
 
-            compare = st.toggle("Show Original Side-by-Side", value=False)
+            st.markdown(f'<div class="summary-banner">{summary_text}</div>', unsafe_allow_html=True)
+
+            compare = st.toggle("Show Before & After Side-by-Side", value=False)
             if compare:
                 c1, c2 = st.columns(2)
-                c1.image(pil_image, caption="Original", use_container_width=True)
-                c2.image(annotated_pil, caption="Detected", use_container_width=True)
+                c1.image(pil_image, caption="Original Photo", use_container_width=True)
+                c2.image(annotated_pil, caption="Sorted Result", use_container_width=True)
             else:
-                st.image(annotated_pil, caption="Detection Result", use_container_width=True)
+                st.image(annotated_pil, caption="Sorted Result", use_container_width=True)
 
             if result.detections:
                 df_dets = pd.DataFrame(
                     [
                         {
-                            "Category": d.category,
-                            "Object": d.raw_label,
-                            "Confidence (%)": round(d.confidence * 100, 1),
+                            "Material": d.category,
+                            "Item": d.raw_label,
+                            "How Sure (%)": round(d.confidence * 100, 1),
                         }
                         for d in result.detections
                     ]
@@ -358,142 +406,71 @@ with right_canvas:
 
                 crops = extract_crops(pil_image, result.detections)
                 if crops:
-                    st.markdown("**Detected Crops**")
+                    st.markdown("**Close-Up of Found Items**")
                     c_cols = st.columns(min(6, len(crops)))
                     for idx, (cat, conf, crop_img) in enumerate(crops):
-                        c_cols[idx % len(c_cols)].image(crop_img, caption=f"{cat} ({conf:.0%})", use_container_width=True)
+                        c_cols[idx % len(c_cols)].image(
+                            crop_img,
+                            caption=f"{CATEGORY_ICONS.get(cat, '')} {cat} ({conf:.0%})",
+                            use_container_width=True,
+                        )
 
             dl1, dl2 = st.columns(2)
             dl1.download_button(
-                "Download PNG",
+                "Save Image (PNG)",
                 data=pil_to_png_bytes(annotated_pil),
-                file_name="optisort_output.png",
+                file_name="optisort_result.png",
                 mime="image/png",
                 use_container_width=True,
             )
             payload = [
                 {
-                    "category": d.category,
-                    "raw_label": d.raw_label,
+                    "material": d.category,
+                    "item": d.raw_label,
                     "confidence": round(d.confidence, 4),
                     "box": list(d.box),
                 }
                 for d in result.detections
             ]
             dl2.download_button(
-                "Download JSON",
+                "Save Report (JSON)",
                 data=json.dumps(payload, indent=2),
-                file_name="optisort_detections.json",
+                file_name="optisort_report.json",
                 mime="application/json",
                 use_container_width=True,
             )
 
-        elif mode == "Image Classification (YOLOv8-cls)":
+        elif task == "Identify Main Item":
             yolo_cls = load_yolo_classifier(cls_model_path)
             pred = yolo_cls.predict(pil_image, top_k=5)
+            st.markdown(
+                f'<div class="summary-banner">Top match: <b>{pred.top_label}</b> ({pred.top_confidence:.1%} sure)</div>',
+                unsafe_allow_html=True,
+            )
             c1, c2 = st.columns([1.2, 1])
-            c1.image(pil_image, caption="Input Image", use_container_width=True)
+            c1.image(pil_image, caption="Your Photo", use_container_width=True)
             with c2:
-                st.metric("Top Class", pred.top_label, f"{pred.top_confidence:.1%}")
-                df_cls = pd.DataFrame([{"Label": l, "Prob (%)": round(p * 100, 1)} for l, p in pred.ranked])
-                st.dataframe(df_cls, use_container_width=True, hide_index=True)
+                st.markdown("**Top 5 Guesses**")
+                for label, prob in pred.ranked:
+                    st.progress(prob, text=f"{label}: {prob:.1%}")
 
         else:
             class_indices = load_class_indices(indices_path)
             model, device = load_pytorch_classifier(backbone, len(class_indices), weights_path)
             ranked = predict_pil_image(model, pil_image, class_indices, device)
-            c1, c2 = st.columns([1.2, 1])
-            with c1:
-                if show_cam:
-                    cam_img = generate_cam_overlay(model, backbone, pil_image, device, method=cam_method)
-                    g_a, g_b = st.columns(2)
-                    g_a.image(pil_image, caption="Input Image", use_container_width=True)
-                    g_b.image(cam_img, caption=f"{cam_method} Heatmap", use_container_width=True)
-                    st.download_button(
-                        "Download Grad-CAM PNG",
-                        data=pil_to_png_bytes(cam_img),
-                        file_name="optisort_gradcam.png",
-                        mime="image/png",
-                        use_container_width=True,
-                    )
-                else:
-                    st.image(pil_image, caption="Input Image", use_container_width=True)
-            with c2:
-                st.metric("Top Class", ranked[0][0], f"{ranked[0][1]:.1%}")
-                for label, prob in ranked:
-                    st.progress(prob, text=f"{label}: {prob:.1%}")
+            cam_img = generate_cam_overlay(model, backbone, pil_image, device, method=cam_method)
 
-    elif workspace_view == "Batch Folder":
-        batch_files = st.file_uploader(
-            "Upload multiple images for batch sorting",
-            type=["jpg", "jpeg", "png", "webp"],
-            accept_multiple_files=True,
-        )
-        if batch_files and mode == "Object Detection (YOLOv8)":
-            detector = load_detector(
-                model_path,
-                confidence,
-                use_mapping,
-                crop_weights,
-                crop_backbone,
-                crop_indices,
+            st.markdown(
+                f'<div class="summary-banner">Highlighted regions show where the AI focused to predict <b>{ranked[0][0]}</b> ({ranked[0][1]:.1%} sure).</div>',
+                unsafe_allow_html=True,
             )
-            progress = st.progress(0)
-            rows: List[dict] = []
-            gallery: List[tuple[str, Image.Image]] = []
-            for idx, file in enumerate(batch_files):
-                pil_img = Image.open(file).convert("RGB")
-                bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
-                res = detector.predict(bgr)
-                gallery.append((file.name, Image.fromarray(cv2.cvtColor(res.annotated_bgr, cv2.COLOR_BGR2RGB))))
-                for d in res.detections:
-                    rows.append(
-                        {
-                            "Image": file.name,
-                            "Category": d.category,
-                            "Object": d.raw_label,
-                            "Confidence (%)": round(d.confidence * 100, 1),
-                        }
-                    )
-                progress.progress((idx + 1) / len(batch_files))
+            c1, c2 = st.columns(2)
+            c1.image(pil_image, caption="Original Photo", use_container_width=True)
+            c2.image(cam_img, caption=f"AI Focus Heatmap ({cam_method})", use_container_width=True)
 
-            if rows:
-                df_batch = pd.DataFrame(rows)
-                st.altair_chart(build_category_chart(df_batch), use_container_width=True)
-                st.dataframe(df_batch, use_container_width=True, hide_index=True)
-                st.download_button(
-                    "Download Batch CSV",
-                    data=df_batch.to_csv(index=False).encode("utf-8"),
-                    file_name="optisort_batch.csv",
-                    mime="text/csv",
-                )
-            cols = st.columns(min(3, len(gallery)))
-            for idx, (fname, img) in enumerate(gallery):
-                cols[idx % len(cols)].image(img, caption=fname, use_container_width=True)
-        elif batch_files:
-            st.warning("Select `Object Detection (YOLOv8)` in the left panel to run batch detection.")
-
-    else:
-        st.subheader("Supported Models")
-        st.dataframe(
-            pd.DataFrame(
-                [
-                    {"Model": "yolov8n.pt", "Task": "Detect / Track", "Input": "640×640", "Params": "3.2M"},
-                    {"Model": "yolov8n-cls.pt", "Task": "YOLO Classify", "Input": "224×224", "Params": "2.7M"},
-                    {"Model": "resnet34", "Task": "PyTorch Classify", "Input": "224×224", "Params": "21.8M"},
-                    {"Model": "mobilenet_v3", "Task": "Edge Crop Classify", "Input": "224×224", "Params": "2.5M"},
-                    {"Model": "efficientnet_b0", "Task": "Balanced Classify", "Input": "224×224", "Params": "5.3M"},
-                ]
-            ),
-            use_container_width=True,
-            hide_index=True,
-        )
-        st.subheader("CLI Quickstart")
-        st.code(
-            "optisort predict --source image.jpg --save\n"
-            "optisort track --source 0\n"
-            "optisort classify --source image.jpg\n"
-            "optisort val --data dataset/data.yaml\n"
-            "optisort export --model yolov8n.pt --format onnx",
-            language="powershell",
-        )
+            st.download_button(
+                "Save Heatmap (PNG)",
+                data=pil_to_png_bytes(cam_img),
+                file_name="optisort_heatmap.png",
+                mime="image/png",
+            )
